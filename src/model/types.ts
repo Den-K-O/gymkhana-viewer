@@ -95,5 +95,22 @@ export interface Track {
     printSplits?: number[];
   };
   params: TrackParams;
-  print?: { showPivots: boolean };
+  print?: PrintSettings;
+}
+
+export type Paper = 'a4' | 'letter';
+export type PanelsPerPage = 1 | 2 | 3 | 4 | 6;
+
+/** Print options (SPEC §7), stored with the track. All but showPivots are optional. */
+export interface PrintSettings {
+  showPivots: boolean;
+  paper?: Paper;
+  landscape?: boolean;
+  perPage?: PanelsPerPage;
+  /** Line styles as well as hues, for black-and-white printers. */
+  bw?: boolean;
+  /** Earlier parts of the route in faint grey. */
+  context?: boolean;
+  /** Setup sheet (coordinates for placing cones) as the first page. */
+  setupSheet?: boolean;
 }

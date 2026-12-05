@@ -6,7 +6,7 @@ const url = process.argv[2] ?? 'http://localhost:4173/';
 const exe = process.argv[3] ?? process.env.CHROME ?? '/usr/bin/chromium-browser';
 const shots = process.env.SHOTS ?? '.shots';
 
-const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'], downloadsPath: `${process.cwd()}/${shots}/dl` });
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
@@ -241,6 +241,34 @@ await page.locator('.field', { hasText: 'Preset' }).locator('select').selectOpti
 await page.waitForTimeout(100);
 const total = Number((await page.locator('.hud b').first().innerText()).split('/')[1].replace('s', ''));
 check('elite preset gives a shorter run', total < 36, `${total} s`);
+
+// ---- Print mode (M5) ----
+await page.locator('.tabs button', { hasText: 'Print' }).click();
+check('print tab active', (await page.locator('.tabs button.on').innerText()) === 'Print');
+const sheets = () => page.locator('.print-sheet').count();
+check('print pages rendered', (await sheets()) >= 1, `${await sheets()} pages`);
+const panelItems = () => page.locator('.panel-list li').count();
+const autoPanels = await panelItems();
+check('route split into panels', autoPanels >= 2, `${autoPanels} panels`);
+await page.screenshot({ path: `${shots}/smoke-print.png` });
+// Clicking an inner break dot adds a manual break.
+const innerDot = page.locator('.break-marker[fill="#fff"]').first();
+await innerDot.dispatchEvent('click');
+check('clicking a dot adds a break', await eventually(async () => (await panelItems()) === autoPanels + 1), `${await panelItems()} panels`);
+check('manual mode offers "Back to automatic"', (await page.getByRole('button', { name: 'Back to automatic' }).count()) === 1);
+await page.getByRole('button', { name: 'Back to automatic' }).click();
+check('automatic split restored', await eventually(async () => (await panelItems()) === autoPanels));
+await page.getByLabel('Setup sheet first').check();
+check('setup sheet adds a page', await eventually(async () => (await page.locator('.print-sheet').first().innerText()).includes('Setup sheet')));
+const [svgDl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'SVG' }).click()]);
+check('SVG download', svgDl.suggestedFilename().endsWith('.svg'), svgDl.suggestedFilename());
+await svgDl.saveAs(`${shots}/smoke-print.svg`);
+const [pngDl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'PNG strip' }).click()]);
+check('PNG strip download', pngDl.suggestedFilename().endsWith('-panels.png'), pngDl.suggestedFilename());
+await pngDl.saveAs(`${shots}/smoke-strip.png`);
+await page.emulateMedia({ media: 'print' });
+check('print media hides the sidebar', !(await page.locator('aside.panel').isVisible()));
+await page.emulateMedia({ media: 'screen' });
 
 check('no page errors', errors.length === 0, errors.join(' | '));
 await browser.close();

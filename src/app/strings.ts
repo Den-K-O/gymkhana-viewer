@@ -13,8 +13,35 @@ export const S = {
   openFailed: (msg: string) => `Could not open this file: ${msg}`,
 
   // Modes
-  modes: { layout: 'Layout', route: 'Route', preview: 'Preview' },
+  modes: { layout: 'Layout', route: 'Route', preview: 'Preview', print: 'Print' },
   modeSoon: { route: 'Route editing arrives in M3', preview: 'Animation arrives in M4' } as Record<string, string>,
+
+  print: {
+    title: 'Pages',
+    paper: 'Paper size',
+    orientation: 'Orientation',
+    landscape: 'Landscape',
+    portrait: 'Portrait',
+    perPage: 'Panels per page',
+    perPageN: (n: number) => `${n} per page`,
+    bw: 'B&W friendly (line styles)',
+    context: 'Earlier route in grey',
+    showPivots: 'Show pivots',
+    setupSheet: 'Setup sheet first',
+    panels: (n: number) => `Panels (${n})`,
+    panelRow: (turns: number, crossings: number, overdraw: number) =>
+      `${turns} turn${turns === 1 ? '' : 's'} · ${crossings} crossing${crossings === 1 ? '' : 's'} · ${overdraw.toFixed(1)} m overlap`,
+    autoHint: 'Split automatically. Click a dot on the route to add or remove a break.',
+    manualHint: 'Manual breaks (saved with the track). Click a dot to add or remove one.',
+    auto: 'Back to automatic',
+    output: 'Output',
+    print: 'Print…',
+    pngStrip: 'PNG strip',
+    pngEach: 'PNG per panel',
+    working: 'Rendering…',
+    pdfHint: 'For a PDF, choose "Save as PDF" in the print dialog.',
+    noRoute: 'Add a route to print panels.',
+  },
 
   // Params
   params: 'Riding',

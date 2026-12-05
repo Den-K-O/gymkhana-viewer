@@ -1,6 +1,6 @@
 /** Versioned load / save of tracks. Loading validates shapes and fills defaults. */
 import { defaultGate, defaultParams } from './defaults';
-import type { Gate, Track, Turn } from './types';
+import type { Gate, PanelsPerPage, PrintSettings, Track, Turn } from './types';
 
 export class TrackFormatError extends Error {}
 
@@ -86,10 +86,20 @@ export function parseTrack(input: unknown): Track {
     pivots,
     route,
     params,
-    print: { showPivots: isObj(v.print) && v.print.showPivots === true },
+    print: parsePrint(v.print),
   };
   if (v.finish !== undefined && v.finish !== null) track.finish = parseGate(v.finish, 'finish');
   return track;
+}
+
+function parsePrint(v: unknown): PrintSettings {
+  const out: PrintSettings = { showPivots: isObj(v) && v.showPivots === true };
+  if (!isObj(v)) return out;
+  if (v.paper === 'a4' || v.paper === 'letter') out.paper = v.paper;
+  if (typeof v.landscape === 'boolean') out.landscape = v.landscape;
+  if ([1, 2, 3, 4, 6].includes(v.perPage as number)) out.perPage = v.perPage as PanelsPerPage;
+  for (const k of ['bw', 'context', 'setupSheet'] as const) if (typeof v[k] === 'boolean') out[k] = v[k];
+  return out;
 }
 
 export function serializeTrack(track: Track): string {

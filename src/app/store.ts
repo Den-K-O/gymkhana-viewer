@@ -7,7 +7,7 @@ import { emptyTrack } from '../model/defaults';
 import type { GateKey } from '../model/ops';
 import type { Track } from '../model/types';
 
-export type Mode = 'layout' | 'route' | 'preview';
+export type Mode = 'layout' | 'route' | 'preview' | 'print';
 export type Tool = 'select' | 'placeFinish' | 'pivot';
 export type Selection =
   | { kind: 'cone'; id: string }

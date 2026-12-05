@@ -714,6 +714,29 @@ Goal: each panel's part of the route stays readable on its own.
     messengers.
   - **SVG.**
 
+### 7.3b As built (M5)
+- **Print mode (4):** pages render on screen exactly as printed; options (paper A4 /
+  Letter, orientation, 1/2/3/4/6 panels per page, B&W line styles, earlier route in
+  grey, show pivots, setup sheet) are stored in `track.print` and are undoable.
+- **Splitting** (`print/paginate.ts`): candidates are straight midpoints on the f = 0
+  path, turn boundaries on a fluid path. Crossings count only at > 20° (laps on one
+  circle cross numerically at grazing angles); overdraw counts only near-parallel
+  passes, and never between laps of the same turn (they are meant as a spiral).
+  Greedy count, then DP balancing. Clicking a dot on a panel toggles a break; the
+  first click turns the automatic breaks into manual ones (`route.printSplits`,
+  source-turn indices; `[-1]` = one panel). "Back to automatic" clears them.
+- **Rendering** (`print/PrintSheets.tsx`): inline SVG attributes only, so the same
+  markup prints, exports and rasterises. Colour runs change at each break candidate;
+  white casings give knot-style crossings; start dot, end arrowhead, ×N badge for
+  multi-lap turns, panel number, header (date, R, cones, length, Club-sim time,
+  fluidity), footer (scale bar, page n/N).
+- **Output:** browser print (`@page` size from the settings; the sidebar is hidden),
+  one SVG with all pages, a PNG strip of all panels and a PNG per panel (≈ 150 dpi).
+  **PDF:** via the print dialog's "Save as PDF"; svg2pdf is not used.
+- **Not yet:** multi-lap spirals and parallel-pass offsetting (drawn overlapping, with
+  the ×N badge), repeat blocks drawn once, start-marker / direction-cue style options,
+  dimension lines on the setup sheet (M6).
+
 ### 7.4 Setup sheet (optional first page)
 For the people placing cones on the tarmac:
 - Layout drawing with a 1 m grid, cone labels, and the user's dimension lines.
@@ -878,7 +901,7 @@ C (−4, 15), D (4, 15).
 | P2 | Panel concatenation | The panels joined back together give exactly the full path, no gaps or overlaps |
 | P3 | Same transform | All panels of one course use the same scale and crop |
 | P4 | Manual split persistence | Survives a save/load round-trip |
-| P5 | Visual snapshots (Playwright) | F1 and F2 panels at A4 / 3-up |
+| P5 | Visual snapshots (Playwright) | F1 and F2 panels at A4 / 3-up. *As built:* the smoke test renders GP-8 pages, toggles a break, downloads SVG and the PNG strip, and checks print media; screenshots are reviewed by eye |
 
 ---
 

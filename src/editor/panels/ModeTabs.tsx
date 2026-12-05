@@ -2,7 +2,7 @@ import { useEditor, type Mode } from '../../app/store';
 import { S } from '../../app/strings';
 
 /** Modes not built yet are shown but disabled. */
-const READY: Record<Mode, boolean> = { layout: true, route: true, preview: true };
+const READY: Record<Mode, boolean> = { layout: true, route: true, preview: true, print: true };
 
 export function ModeTabs() {
   const mode = useEditor((s) => s.mode);

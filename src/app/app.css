@@ -672,3 +672,93 @@ body,
 .panel button.play {
   min-width: 84px;
 }
+
+/* ---- Print mode (M5) ---- */
+.print-view {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: #e9ecef;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.print-sheet {
+  width: min(100%, 1100px);
+  flex: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  background: #fff;
+}
+
+.print-sheet .print-page {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.break-marker {
+  cursor: pointer;
+}
+
+.break-marker:hover {
+  fill: #fab005;
+}
+
+.panel-list {
+  margin: 0 0 8px;
+  padding-left: 22px;
+  font-size: 12px;
+}
+
+.panel-list li.over {
+  color: #c92a2a;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.row.wrap {
+  flex-wrap: wrap;
+}
+
+@media print {
+  .app {
+    display: block;
+    height: auto;
+  }
+
+  .panel,
+  .hud {
+    display: none !important;
+  }
+
+  .stage {
+    position: static;
+  }
+
+  .print-view {
+    position: static;
+    overflow: visible;
+    padding: 0;
+    gap: 0;
+    background: none;
+    display: block;
+  }
+
+  .print-sheet {
+    width: 100%;
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .break-marker {
+    display: none;
+  }
+}

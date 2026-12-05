@@ -45,8 +45,8 @@ docs/           spec and reference material
 | M3 route mode (live preview, side-by-click, laps, pivots) | done |
 | M4 sim + sprites + animation | done |
 | M4b fluidity solver (worker, continuation, FL tests) | done |
-| M5 print / export | next |
-| M6 polish | — |
+| M5 print / export (panels, pages, setup sheet, SVG/PNG, browser print) | done |
+| M6 polish | next |
 
 Layout mode works: click to add cones (grid snap, Alt to bypass), drag cones and gates,
 rotate gates with their handle, type coordinates or offsets from another cone, place a
@@ -65,6 +65,11 @@ Preview modes; the geometric line appears instantly and is replaced when the sol
 finishes (≈ 0.05–0.7 s). Route mode keeps editing the geometric line and draws the
 fluid one as a dashed underlay. Results are cached, so undo and slider round-trips are
 instant.
+
+Print mode (4): the route split into readable panels (automatic, click a dot to add or
+remove a break), laid out on A4/Letter pages with header and scale bar, an optional
+setup sheet with cone coordinates, B&W line styles. Print (or Save as PDF) from the
+browser, or download an SVG of the pages, a PNG strip, or a PNG per panel.
 
 Preview mode (3): animated run with lean-angle sprites, play/pause (Space), speed,
 scrubber, follow camera, trail, speed colours and a HUD. The speed profile respects

@@ -1,6 +1,6 @@
 import { gateCones, gateToWorld } from '../geometry/gate';
 import { sampleAt, segOffsets } from '../geometry/sample';
-import type { Path, ResolvedTurn } from '../geometry/types';
+import type { ArcSeg, Path, ResolvedTurn } from '../geometry/types';
 import type { Vec } from '../geometry/vec';
 import type { GateKey } from '../model/ops';
 import type { Gate, Track } from '../model/types';
@@ -11,6 +11,18 @@ import type { Bounds, View } from './useView';
 /** Drawn cone radius (a 45 cm cone's base is about 0.25–0.35 m across). */
 export const CONE_R = 0.16;
 
+/** Points bounding an arc: its ends and the axis extremes its sweep passes. */
+export function arcExtent(s: ArcSeg): Vec[] {
+  const at = (a: number) => ({ x: s.c.x + s.r * Math.cos(a), y: s.c.y + s.r * Math.sin(a) });
+  const a1 = s.a0 + s.s * s.sweep;
+  const out = [at(s.a0), at(a1)];
+  if (s.sweep >= 2 * Math.PI) return [...out, at(0), at(Math.PI / 2), at(Math.PI), at(-Math.PI / 2)];
+  const lo = Math.min(s.a0, a1);
+  const hi = Math.max(s.a0, a1);
+  for (let q = Math.ceil(lo / (Math.PI / 2)); q * (Math.PI / 2) <= hi; q++) out.push(at(q * (Math.PI / 2)));
+  return out;
+}
+
 export function trackBounds(track: Track, path?: Path): Bounds {
   const pts = [
     ...track.cones.map((c) => ({ x: c.x, y: c.y })),
@@ -20,7 +32,7 @@ export function trackBounds(track: Track, path?: Path): Bounds {
   ];
   for (const s of path?.segs ?? []) {
     if (s.kind === 'line') pts.push(s.a, s.b);
-    else pts.push({ x: s.c.x - s.r, y: s.c.y - s.r }, { x: s.c.x + s.r, y: s.c.y + s.r });
+    else pts.push(...arcExtent(s));
   }
   const b = {
     minX: Math.min(...pts.map((p) => p.x)) - 1,
