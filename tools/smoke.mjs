@@ -171,7 +171,15 @@ await page.keyboard.press('Escape');
 
 // Pivot via the tool button, then Alt+click.
 await page.getByRole('button', { name: /Pivot/ }).click();
-await page.mouse.click(cA.x - 120, (cA.y + cB.y) / 2);
+const pivY = (cA.y + cB.y) / 2;
+await page.mouse.move(cA.x - 120, pivY);
+const hintDir = async () => /P\d+ ([LR])/.exec(await page.locator('.statusbar .hint').innerText())?.[1];
+const natural = await hintDir();
+await page.keyboard.press('Tab');
+await page.mouse.move(cA.x - 150, pivY + 25); // a few grid steps away
+check('Tab flip of a new pivot holds while it moves', !!natural && (await hintDir()) !== natural, `${natural} -> ${await hintDir()}`);
+await page.keyboard.press('Tab');
+await page.mouse.click(cA.x - 120, pivY);
 check('pivot tool adds a pivot turn', (await turnLabels()).at(-1)?.startsWith('P1'));
 await page.keyboard.down('Alt');
 await page.mouse.click(cA.x + 120, (cA.y + cB.y) / 2);

@@ -104,7 +104,7 @@ export const S = {
   routeEnd: 'new turns go here',
   appendAtEnd: 'Back to the end',
   pivotTool: 'Pivot',
-  pivotToolTitle: 'Next click places a free pivot (same as Alt+click)',
+  pivotToolTitle: 'Next click places a free pivot (same as Alt+click). Tab flips its direction.',
   clearRoute: 'Clear route',
   confirmClearRoute: 'Remove every turn of the route?',
   turn: (n: number) => `Turn ${n}`,

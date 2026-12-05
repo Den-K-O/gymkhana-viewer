@@ -65,7 +65,11 @@ const LAP_REACH_M = 0.8;
 const DOUBLE_CLICK_MS = 500;
 
 const candKey = (c: Candidate | null) => (c ? `${JSON.stringify(c.at)}|${c.dir}|${c.index}|${c.anchor.x},${c.anchor.y}|${c.lap}` : '');
-const anchorKey = (c: Candidate | null) => (c ? `${JSON.stringify(c.at)}|${c.newPivot ? `${c.anchor.x},${c.anchor.y}` : ''}` : '');
+/**
+ * What a Tab flip sticks to: the cone or pivot under the cursor. A new pivot follows the
+ * cursor, so its flip holds while it is being positioned (until the click).
+ */
+const anchorKey = (c: Candidate | null) => (c ? (c.newPivot ? 'new-pivot' : JSON.stringify(c.at)) : '');
 
 export interface CanvasApi {
   /** Centre the view on a world point (camera follow). */
