@@ -438,8 +438,17 @@ subject to |κ(s)| ≤ 1/R
    - The gate is a rigid cone group: drag to move, handle to rotate. Numeric fields:
      type (`box4` / `box6-lanes` / `line2`), width, depth, x, y, rotation, start lane.
    - **"Place finish gate"** adds a separate finish gate, dropped where you click,
-     with the same type and size as the start by default. It is drawn with a "G"
-     label and edited like the start gate.
+     with the same type and size as the start by default (a lanes gate becomes a
+     plain box). Its axis points back at the course (towards the centroid of the
+     cones, or the start gate if there are none), snapped to 90°, because the rider
+     enters a finish through its front edge. It is drawn with a "G" label, a dashed
+     outline, and is edited like the start gate.
+   - Gate rotation is shown in degrees relative to the default heading (+y = 0°).
+   - Keys: Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y) undo/redo; Del deletes the selection;
+     Esc clears selection and tool; G toggles snap; F or a double-click on empty space
+     fits the view; Space or middle-drag pans; dragging on empty space also pans.
+   - Every drag (cone, gate, rotate handle, slider) is one undo step. The track is
+     autosaved to localStorage and restored on reload; Save/Open use `.track.json`.
    - Deleting the finish gate reverts to finishing in the start gate. The route
      preview's "finish from here" line always targets the current finish point.
 2. **Route** (2)

@@ -1,102 +1,79 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
+import { EditorCanvas } from '../editor/EditorCanvas';
+import { FilePanel } from '../editor/panels/FilePanel';
+import { IssuesPanel } from '../editor/panels/IssuesPanel';
+import { MODE_READY, ModeTabs } from '../editor/panels/ModeTabs';
+import { ParamsPanel } from '../editor/panels/ParamsPanel';
+import { SelectionPanel } from '../editor/panels/SelectionPanel';
 import { buildPath } from '../geometry/route';
 import { FIGURES } from '../model/fixtures/figures';
-import { SKILL_PRESETS } from '../model/defaults';
-import type { CentreMode, Track } from '../model/types';
-import { ConeLabels, Cones, GateShape, Grid, PathShape, trackBounds } from '../editor/layers';
-import { Viewport } from '../editor/Viewport';
+import { deleteCone, removeFinish, setParams } from '../model/ops';
+import { restoreTrack, startAutosave } from './persist';
+import { useEditor, type Mode } from './store';
 import { S } from './strings';
 
-export function App() {
-  const [figure, setFigure] = useState('gp8');
-  const [R, setR] = useState<number>(SKILL_PRESETS.intermediate);
-  const [c, setC] = useState(0.6);
-  const [centre, setCentre] = useState<CentreMode>('graze');
+const isTyping = (t: EventTarget | null) =>
+  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
 
-  const track: Track = useMemo(() => {
-    const base = FIGURES[figure]!;
-    return { ...base, params: { ...base.params, turnRadius: R, coneClearance: c, defaultCentre: centre } };
-  }, [figure, R, c, centre]);
+function onKey(e: KeyboardEvent) {
+  if (isTyping(e.target)) return;
+  const st = useEditor.getState();
+  const mod = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+  if (mod && key === 'z') {
+    e.preventDefault();
+    if (e.shiftKey) st.redo();
+    else st.undo();
+  } else if (mod && key === 'y') {
+    e.preventDefault();
+    st.redo();
+  } else if (mod) {
+    return;
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && st.mode === 'layout' && st.selection) {
+    e.preventDefault();
+    const sel = st.selection;
+    if (sel.kind === 'cone') st.apply((t) => deleteCone(t, sel.id));
+    else if (sel.key === 'finish') st.apply(removeFinish);
+    else return;
+    st.select(null);
+  } else if (e.key === 'Escape') {
+    st.select(null);
+    st.setTool('select');
+  } else if (key === 'g') {
+    st.apply((t) => setParams(t, { grid: { ...t.params.grid, snap: !t.params.grid.snap } }));
+  } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+    const m = (['layout', 'route', 'preview'] as Mode[])[+e.key - 1]!;
+    if (MODE_READY[m]) st.setMode(m);
+  }
+}
+
+export function App() {
+  const track = useEditor((s) => s.track);
   const path = useMemo(() => buildPath(track), [track]);
-  const bounds = useMemo(() => trackBounds(track), [track]);
   const hasRoute = track.route.turns.length > 0;
+
+  useEffect(() => {
+    useEditor.getState().load(restoreTrack() ?? structuredClone(FIGURES.gp8!));
+    const stop = startAutosave();
+    window.addEventListener('keydown', onKey);
+    return () => {
+      stop();
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   return (
     <div className="app">
       <aside className="panel">
         <h1>{S.appTitle}</h1>
-        <label>
-          {S.figure}
-          <select value={figure} onChange={(e) => setFigure(e.target.value)}>
-            {Object.entries(FIGURES).map(([k, t]) => (
-              <option key={k} value={k}>
-                {t.name}
-                {t.route.turns.length ? ' ✓' : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          {S.radius}: <b>{R.toFixed(1)} m</b>
-          <input type="range" min={1} max={6} step={0.1} value={R} onChange={(e) => setR(+e.target.value)} />
-        </label>
-        <div className="presets">
-          {(Object.keys(SKILL_PRESETS) as (keyof typeof SKILL_PRESETS)[]).map((k) => (
-            <button key={k} className={R === SKILL_PRESETS[k] ? 'on' : ''} onClick={() => setR(SKILL_PRESETS[k])}>
-              {S.preset[k]} {SKILL_PRESETS[k]}
-            </button>
-          ))}
-        </div>
-
-        <label>
-          {S.clearance}: <b>{c.toFixed(2)} m</b>
-          <input type="range" min={0.3} max={1} step={0.05} value={c} onChange={(e) => setC(+e.target.value)} />
-        </label>
-
-        <label>
-          {S.centreMode}
-          <select value={centre} onChange={(e) => setCentre(e.target.value as CentreMode)}>
-            <option value="graze">{S.centreGraze}</option>
-            <option value="cone">{S.centreCone}</option>
-          </select>
-        </label>
-
-        <p className="chip">
-          {S.fluidity} {track.params.fluidity}: {S.fluidityPending}
-        </p>
-
-        {hasRoute ? (
-          <>
-            <p>
-              {S.length}: <b>{S.metres(path.length)}</b>
-            </p>
-            <h2>{S.issues}</h2>
-            {path.issues.length === 0 ? (
-              <p className="ok">{S.noIssues}</p>
-            ) : (
-              <ul className="issues">
-                {path.issues.map((i, k) => (
-                  <li key={k} className={i.severity}>
-                    <code>{i.code}</code> {i.message}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        ) : (
-          <p className="muted">{S.noRoute}</p>
-        )}
+        <ModeTabs />
+        <FilePanel />
+        <SelectionPanel />
+        <ParamsPanel />
+        <IssuesPanel path={path} hasRoute={hasRoute} />
       </aside>
-
       <main className="stage">
-        <Viewport bounds={bounds} fitKey={figure} overlay={(px) => <ConeLabels track={track} px={px} />}>
-          <Grid b={bounds} />
-          <GateShape gate={track.start} kind="start" />
-          {track.finish && <GateShape gate={track.finish} kind="finish" />}
-          {hasRoute && <PathShape path={path} />}
-          <Cones track={track} />
-        </Viewport>
+        <EditorCanvas path={path} showPath={hasRoute} />
       </main>
     </div>
   );

@@ -17,6 +17,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm test         # geometry test suite
 npm run build    # type-check + production build into dist/
+npm run smoke    # browser smoke test against `npm run preview` (needs Chromium; CHROME=path)
 ```
 
 ## Layout
@@ -24,8 +25,9 @@ npm run build    # type-check + production build into dist/
 ```
 src/geometry/   pure path geometry: tangents, graze apex solver, validation, sampling
 src/model/      track data model, defaults, base-figure fixtures
-src/editor/     SVG viewport and drawing layers
-src/app/        app shell, UI strings
+src/editor/     SVG canvas (pan/zoom, hit-testing, drag), drawing layers, side panels
+src/app/        app shell, editor store (undo/redo), persistence, UI strings
+tools/          browser smoke test
 tests/          Vitest suites (SPEC §9)
 docs/           spec and reference material
 ```
@@ -36,12 +38,15 @@ docs/           spec and reference material
 |-----------|-------|
 | M0 scaffold | done |
 | M1 geometry core + tests (G1–G21, F1, F1b, F2, F5, F6, repeats) | done |
-| M2 editor layout (place/move cones, gates, numeric input, undo, save/load) | next |
-| M3 route mode (live preview, side-by-click, laps, pivots) | — |
+| M2 editor layout (place/move cones, gates, numeric input, undo, save/load) | done |
+| M3 route mode (live preview, side-by-click, laps, pivots) | next |
 | M4 sim + sprites + animation, M4b fluidity solver | — |
 | M5 print / export | — |
 | M6 polish | — |
 
-The current app is a viewer: pick a base figure, adjust R, clearance and centre mode,
-and see the geometric (f = 0) line with its issues. Only GP-8 has a route so far; the
-others get theirs in Route mode (M3).
+Layout mode works: click to add cones (grid snap, Alt to bypass), drag cones and gates,
+rotate gates with their handle, type coordinates or offsets from another cone, place a
+separate finish gate, undo/redo, autosave, and Open/Save `.track.json` files. Riding
+parameters (R, clearance, centre mode, fluidity) are stored with the track. The
+geometric line is drawn when a track has a route: only the GP-8 example has one until
+Route mode (M3).
