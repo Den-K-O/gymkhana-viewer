@@ -134,7 +134,10 @@ await page.mouse.click(cA.x + 30, cA.y);
 await page.mouse.click(cB.x - 30, cB.y);
 check('two clicks build A L, B R', JSON.stringify(await turnLabels()) === JSON.stringify(['A L', 'B R']));
 await page.mouse.click(cB.x + 30, cB.y);
-check('clicking the same cone adds a lap', JSON.stringify(await turnLabels()) === JSON.stringify(['A L', 'B R ×2']));
+check('a quick or off-cone second click does not add a lap', JSON.stringify(await turnLabels()) === JSON.stringify(['A L', 'B R']), JSON.stringify(await turnLabels()));
+await page.waitForTimeout(600);
+await page.mouse.click(cB.x + 4, cB.y);
+check('clicking on the same cone adds a lap', JSON.stringify(await turnLabels()) === JSON.stringify(['A L', 'B R ×2']));
 await page.keyboard.press('Control+z');
 // Heading back down from B, the rider's right is screen-left: pass A on the right → L.
 await page.mouse.click(cA.x - 30, cA.y);

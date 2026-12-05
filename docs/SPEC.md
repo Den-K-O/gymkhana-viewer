@@ -523,6 +523,9 @@ subject to |κ(s)| ≤ 1/R
        collide with "click near a cone". The turn list is the main way to select.
      - Clicking the anchor of the turn just before the insertion point adds a lap
        (same direction). Laps are set exactly in the turn editor (no Shift+click).
+       To avoid accidental laps, that anchor only counts within 0.8 m (or 16 px) of
+       the cursor, otherwise the nearest other cone is taken, and a click within
+       500 ms of adding a turn never adds a lap (double-clicks).
      - A **pivot** turns towards the side it is placed on, relative to the heading
        at the insertion point (previous anchor minus the one before it, or the
        start gate's axis). Pivots snap to the grid. Besides Alt+click there is a

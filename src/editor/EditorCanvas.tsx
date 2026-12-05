@@ -59,6 +59,10 @@ const PICK_PX = 8;
 const ROTATE_STEP = Math.PI / 12;
 /** Route mode: how far from a cone the cursor may be for it to be the candidate, metres. */
 const REACH_M = 3;
+/** A lap needs the cursor this close to the cone just turned round (or 16 px). */
+const LAP_REACH_M = 0.8;
+/** A second click this soon after adding a turn never adds a lap (double-clicks). */
+const DOUBLE_CLICK_MS = 500;
 
 const candKey = (c: Candidate | null) => (c ? `${JSON.stringify(c.at)}|${c.dir}|${c.index}|${c.anchor.x},${c.anchor.y}|${c.lap}` : '');
 const anchorKey = (c: Candidate | null) => (c ? `${JSON.stringify(c.at)}|${c.newPivot ? `${c.anchor.x},${c.anchor.y}` : ''}` : '');
@@ -91,6 +95,7 @@ export function EditorCanvas({
   const drag = useRef<Drag | null>(null);
   const space = useRef(false);
   const last = useRef<{ p: Vec; alt: boolean } | null>(null);
+  const lastRouteClick = useRef(0);
   const flip = useRef<{ key: string; on: boolean }>({ key: '', on: false });
   const [hover, setHover] = useState<Hit>(null);
   const [hoverPivot, setHoverPivot] = useState<string | null>(null);
@@ -117,6 +122,8 @@ export function EditorCanvas({
       insertAt: st.insertAt,
       pivot: alt || st.tool === 'pivot',
       reach: Math.max(REACH_M, 40 / view.zoom),
+      lapReach: Math.max(LAP_REACH_M, 16 / view.zoom),
+      noLap: performance.now() - lastRouteClick.current < DOUBLE_CLICK_MS,
       snap: (q: Vec) => snapPoint(q.x, q.y, step, snapOnGrid),
     };
     const plain = routeCandidate(st.track, p, { ...opts, flip: false });
@@ -320,6 +327,7 @@ export function EditorCanvas({
         return;
       }
       st.apply(() => c.track);
+      lastRouteClick.current = performance.now();
       if (st.insertAt !== null && !c.lap) st.setInsertAt(st.insertAt + 1);
       if (st.tool === 'pivot') st.setTool('select');
       flip.current = { key: '', on: false };

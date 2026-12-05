@@ -94,3 +94,26 @@ describe('route fade', () => {
     expect(o[0]).toBe(0.15); // the start line, 10 turns back
   });
 });
+
+describe('accidental laps', () => {
+  const t = () => {
+    const tr = track({ cones: { A: [0, 4], B: [0, 7] }, route: 'A L' });
+    return tr;
+  };
+  const opts = { insertAt: null, pivot: false, flip: false, reach: 3, lapReach: 0.8 };
+  it('aiming past the last cone picks the next one, not a lap', () => {
+    // 1.3 m from A (the last turn) and 1.7 m from B: B wins, because A only counts when on it.
+    const c = routeCandidate(t(), { x: -0.5, y: 5.2 }, opts)!;
+    expect(c.at).toEqual({ cone: 'B' });
+    expect(c.lap).toBe(false);
+  });
+  it('a click right on the last cone still adds a lap', () => {
+    const c = routeCandidate(t(), { x: 0.3, y: 4.2 }, opts)!;
+    expect(c.lap).toBe(true);
+    expect(c.track.route.turns[0]!.extraLaps).toBe(1);
+  });
+  it('noLap (just after a click) never adds a lap', () => {
+    const c = routeCandidate(t(), { x: 0.3, y: 4.2 }, { ...opts, noLap: true });
+    expect(c?.lap ?? false).toBe(false);
+  });
+});

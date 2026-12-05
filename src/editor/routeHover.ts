@@ -32,6 +32,13 @@ export interface CandidateOpts {
   flip: boolean;
   /** Search radius around the cursor for the nearest cone or pivot, metres. */
   reach: number;
+  /**
+   * A lap (clicking the anchor of the turn before the insertion point) needs the cursor
+   * this close to it; farther away the nearest other cone is taken. Default: reach.
+   */
+  lapReach?: number;
+  /** Laps are not offered at all (e.g. right after a click, to absorb double-clicks). */
+  noLap?: boolean;
   /** Where a new pivot goes (grid snap). */
   snap?: (p: Vec) => Vec;
 }
@@ -69,20 +76,21 @@ export function routeCandidate(track: Track, cursor: Vec, o: CandidateOpts): Can
     return { at, dir, anchor: p, newPivot: true, track: r.track, index: r.index, lap: false };
   }
 
-  // Nearest cone or existing pivot within reach.
+  // Nearest cone or existing pivot within reach. The previous anchor (a lap) only counts
+  // when the cursor is right on it, so aiming past it at the next cone never adds a lap.
+  const prevAnchor = prev ? anchorOf(track, prev.at) : undefined;
+  const lapReach = o.noLap ? -1 : (o.lapReach ?? o.reach);
+  const anchors: { at: TurnAt; p: Vec }[] = [...track.cones.map((c) => ({ at: { cone: c.id }, p: c as Vec })), ...track.pivots.map((q) => ({ at: { pivot: q.id }, p: q as Vec }))];
   let best: { at: TurnAt; p: Vec; d: number } | null = null;
-  for (const c of track.cones) {
-    const d = dist(c, cursor);
-    if (d <= o.reach && (!best || d < best.d)) best = { at: { cone: c.id }, p: c, d };
-  }
-  for (const q of track.pivots) {
-    const d = dist(q, cursor);
-    if (d <= o.reach && (!best || d < best.d)) best = { at: { pivot: q.id }, p: q, d };
+  for (const { at, p } of anchors) {
+    const d = dist(p, cursor);
+    const isPrev = !!prevAnchor && dist(prevAnchor, p) < 1e-9;
+    if (d <= (isPrev ? lapReach : o.reach) && (!best || d < best.d)) best = { at, p, d };
   }
   if (!best) return null;
   const anchor = { x: best.p.x, y: best.p.y };
 
-  const samePrev = prev && anchorOf(track, prev.at) && dist(anchorOf(track, prev.at)!, anchor) < 1e-9;
+  const samePrev = prevAnchor && dist(prevAnchor, anchor) < 1e-9;
   let dir: Dir = samePrev ? prev!.dir : sideFromClick(from, anchor, cursor);
   if (o.flip) dir = flipDir(dir);
   const r = insertTurn(track, index, { at: best.at, dir });
