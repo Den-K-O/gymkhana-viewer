@@ -67,7 +67,18 @@ export interface CanvasApi {
   centreOn: (p: Vec) => void;
 }
 
-export function EditorCanvas({ path, showPath, overlay }: { path: Path; showPath: boolean; overlay?: (api: CanvasApi) => ReactNode }) {
+export function EditorCanvas({
+  path,
+  underlay,
+  showPath,
+  overlay,
+}: {
+  path: Path;
+  /** A second line drawn faintly under the path (the fluid line while editing the route). */
+  underlay?: Path;
+  showPath: boolean;
+  overlay?: (api: CanvasApi) => ReactNode;
+}) {
   const track = useEditor((s) => s.track);
   const selection = useEditor((s) => s.selection);
   const mode = useEditor((s) => s.mode);
@@ -405,6 +416,11 @@ export function EditorCanvas({ path, showPath, overlay }: { path: Path; showPath
           <GateShape gate={track.start} gateKey="start" selected={selectedGate === 'start'} hovered={hover?.kind === 'gate' && hover.key === 'start'} />
           {track.finish && (
             <GateShape gate={track.finish} gateKey="finish" selected={selectedGate === 'finish'} hovered={hover?.kind === 'gate' && hover.key === 'finish'} />
+          )}
+          {showPath && underlay && (
+            <g className="underlay">
+              <PathShape path={underlay} />
+            </g>
           )}
           {showPath && (
             <g className={cand ? 'committed dim' : 'committed'}>

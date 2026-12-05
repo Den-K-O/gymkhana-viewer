@@ -14,7 +14,8 @@ export type IssueCode =
   | 'GRAZE_FALLBACK'
   | 'GRAZE_OFF_ARC'
   | 'GRAZE_R_LT_C'
-  | 'MISSING_REF';
+  | 'MISSING_REF'
+  | 'FLUID_NOT_CONVERGED';
 
 export type Severity = 'error' | 'warn' | 'info';
 

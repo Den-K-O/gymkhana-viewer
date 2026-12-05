@@ -44,8 +44,8 @@ docs/           spec and reference material
 | M2 editor layout (place/move cones, gates, numeric input, undo, save/load) | done |
 | M3 route mode (live preview, side-by-click, laps, pivots) | done |
 | M4 sim + sprites + animation | done |
-| M4b fluidity solver | next |
-| M5 print / export | — |
+| M4b fluidity solver (worker, continuation, FL tests) | done |
+| M5 print / export | next |
 | M6 polish | — |
 
 Layout mode works: click to add cones (grid snap, Alt to bypass), drag cones and gates,
@@ -58,6 +58,13 @@ pass (Tab flips), click the same cone again for a lap, Alt+click or the Pivot to
 free pivot. Select turns in the list (Shift+click for a range to repeat) or Ctrl+click an
 arc; flip (X), change laps, graze/cone centre (C), drag the graze centre handle to pin
 it, insert before, delete. Only the GP-8 example ships with a route.
+
+Fluidity: above 0 the app solves a smooth "fluid" line in a Web Worker (a constrained
+optimiser trading length against curvature change, §4.7) and shows it in Layout and
+Preview modes; the geometric line appears instantly and is replaced when the solve
+finishes (≈ 0.05–0.7 s). Route mode keeps editing the geometric line and draws the
+fluid one as a dashed underlay. Results are cached, so undo and slider round-trips are
+instant.
 
 Preview mode (3): animated run with lean-angle sprites, play/pause (Space), speed,
 scrubber, follow camera, trail, speed colours and a HUD. The speed profile respects

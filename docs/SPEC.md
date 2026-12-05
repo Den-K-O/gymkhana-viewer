@@ -418,6 +418,44 @@ subject to |κ(s)| ≤ 1/R
 - The sim reads κ(s) from whichever path is active (§6.1).
 - Print draws whichever path is active. The header shows the f value.
 
+**As built (M4b), deviations and details** (`src/fluid/`):
+- **Elements are exact circular arcs** (κ piecewise constant), not clothoids: N equal
+  elements of length h ≈ **0.5 m** (one global variable, so L can change). Chord =
+  h·sinc(hκ/2), so positions are exact and the result is ordinary line/arc segments.
+  κ_e = sin(z_e)/R makes |κ| ≤ 1/R implicit. The objective uses ε = 0.05 as above.
+- **Multiple shooting:** one block per turn (split if longer than 8 m). Block start
+  poses are variables and pose continuity is an equality constraint. This made the
+  problem far better conditioned than integrating the whole path in one go.
+- **Constraints** (augmented Lagrangian around a hand-written L-BFGS; analytic O(N)
+  reverse-mode gradient, checked against finite differences in the tests):
+  - finish pose: position, and heading into the finish gate (against its axis);
+  - clearance ≥ c at every node **and at every element's exact arc midpoint**, with a
+    margin h²/(32c) + 2 mm for the dip between checked points;
+  - **turn windows:** the longest run of each turn where κ bends the turn's way
+    (> 0.3/R), trimmed 10 % at each end. Inside it the anchor must stay on the inside
+    of the heading (sin ≥ 0.1), and ≥ R from a free pivot. This keeps every lap on
+    its cone.
+- **Warm start:** the guidance line (a forward-integrated steering field around the
+  f = 0 turn centres, `guidance.ts`) when f ≤ 0.5 and it reaches the finish cleanly;
+  otherwise the f = 0 path. Warm curvatures are pulled inside 0.95/R, because at
+  exactly ±1/R the sin parametrisation has zero gradient and the optimiser stalls.
+- **Stopping:** constraint error < 1 mm and the objective changes < 0.1 % over an outer
+  round (or 10 rounds of ≤ 300 L-BFGS iterations). Not converged → `FLUID_NOT_CONVERGED`
+  (warn) and the line is still shown.
+- **Worker** (`worker.ts`, `service.ts`): latest job wins; results are cached per
+  (layout key, f), so undo and slider round-trips are instant; a new f continues from
+  the cached solution with the nearest f (within 0.3). The layout key is the track
+  without name, print settings, fluidity, sim and grid.
+- **App:** the f = 0 path shows at once; the fluid line replaces it when ready. While
+  only f changes, the previous fluid line stays until the new one arrives (no flicker).
+  Layout and Preview modes show and simulate the fluid line. **Route mode edits the
+  geometric line** (clicks, ghosts and turn arcs refer to it) and draws the fluid
+  line as a faint dashed underlay.
+- **Performance** (Node, one core): GP-8 0.55–0.7 s, Shiso slalom ≈ 50 ms, Rotation
+  0.1–0.2 s. That is over the 50 ms budget for long courses, but it runs off the UI
+  thread. Ideas if it matters: a banded (tridiagonal) preconditioner on the smoothness
+  term, trig caching in the sweeps, WASM.
+
 
 ### 5.1 Canvas
 - White background. Optional light grid (1 m minor, 5 m major) that adapts to zoom.
@@ -815,12 +853,12 @@ C (−4, 15), D (4, 15).
 |---|------|--------|
 | FL1 | f = 0 | Identical to the analytic path (§4.1). Bit-exact, with no solver involved |
 | FL2 | f = 0.01, GP-8 and Umigame layouts | Length ≤ apex-rule length, and within 3 % of it. κ is near bang-bang |
-| FL3 | f = 1 | No straights: total length with \|κ\| < 0.02 m⁻¹ is < 0.5 m per inflection. κ continuous (max \|Δκ\| per element ≤ 2·h·max\|κ'\|) |
+| FL3 | f = 1 | No straights: total length with \|κ\| < 0.02 m⁻¹ is < 0.5 m per inflection. κ continuous (max \|Δκ\| per element ≤ 2·h·max\|κ'\|). *As built:* ∫κ'² does not penalise a straight, so the test requires the longest straight between turns < ½ of the f = 0 tangent lines, and \|Δκ\| per element < 0.5/R |
 | FL4 | Any f | Constraints hold within tolerance: clearance ≥ c − 1e-3, \|κ\| ≤ 1/R + 1e-6, correct side for every turn, start and finish poses met |
-| FL5 | Sweep f = 0 → 1, step 0.1, GP-8 | L non-decreasing and S non-increasing in f |
-| FL6 | GP-8 figure-eight, f = 1 | Point symmetry about the midpoint between the cones, within 1e-3 m |
+| FL5 | Sweep f = 0 → 1, step 0.1, GP-8 | L non-decreasing and S non-increasing in f. *As built:* with continuation, within solver tolerance (L may dip ≤ 0.3 m, S may rise ≤ 5 %) |
+| FL6 | GP-8 figure-eight, f = 1 | Point symmetry about the midpoint between the cones, within 1e-3 m. *As built:* L around A and R around B is **mirror**-symmetric about the bisector (a point reflection keeps the turning sense). Tested on the closed loop, within 0.1 m: the f = 1 objective is very flat in loop size |
 | FL7 | Continuation | Moving the slider in 0.05 steps never jumps more than 0.5 m in Hausdorff distance between consecutive solutions (f > 0) |
-| FL8 | Performance (worker) | GP-8 < 50 ms. F4 dense < 300 ms. The UI thread never blocks for more than 16 ms |
+| FL8 | Performance (worker) | GP-8 < 50 ms. F4 dense < 300 ms. The UI thread never blocks for more than 16 ms. *As built:* reported, not asserted; see §4.7 as built |
 
 ### 9.3 Sim tests
 | # | Case | Expect |

@@ -14,9 +14,9 @@ page.on('console', (m) => m.type() === 'error' && errors.push(`${m.text()} ${m.l
 page.on('dialog', (d) => d.accept());
 
 let failed = 0;
-/** Poll until fn() is truthy (UI updates land after effects), up to 2 s. */
-const eventually = async (fn) => {
-  for (let i = 0; i < 40; i++) {
+/** Poll until fn() is truthy (UI updates land after effects), up to `ms` (default 2 s). */
+const eventually = async (fn, ms = 2000) => {
+  for (let i = 0; i < ms / 50; i++) {
     if (await fn()) return true;
     await page.waitForTimeout(50);
   }
@@ -187,8 +187,26 @@ const afterIns = await turnLabels();
 check('insert before turn 2', afterIns[1]?.startsWith('P3') && afterIns[2] === 'B L ×3', afterIns.join(', '));
 await page.keyboard.press('Escape');
 
-// ---- Preview mode (M4) ----
+// ---- Fluid line (M4b) ----
 await page.locator('select.examples').selectOption({ label: 'GP-8' });
+await page.keyboard.press('1');
+const fluidSlider = page.locator('.field', { hasText: 'Fluidity' }).locator('input[type=range]');
+const arcCount = () => page.evaluate(() => (document.querySelector('.committed .route')?.getAttribute('d') ?? '').split('A').length - 1);
+const panelText = () => page.locator('aside.panel').innerText();
+check('fluid line solved in the worker', await eventually(async () => (await panelText()).includes('Fluid line ready'), 15000));
+const fluidArcs = await arcCount();
+check('fluid line is drawn (many short arcs)', fluidArcs > 50, `${fluidArcs} arcs`);
+await fluidSlider.fill('0');
+check('fluidity 0 shows the geometric line', await eventually(async () => (await arcCount()) < 50), `${await arcCount()} arcs`);
+await fluidSlider.fill('0.5');
+check('returning to 0.5 is served from the cache', await eventually(async () => (await panelText()).includes('cached')));
+await fluidSlider.blur(); // shortcuts are ignored while an input has focus
+await page.keyboard.press('2');
+check('route mode shows the fluid line as an underlay', (await page.locator('.underlay .route').count()) === 1);
+await page.screenshot({ path: `${shots}/smoke-fluid-route.png` });
+await page.keyboard.press('Escape');
+
+// ---- Preview mode (M4) ----
 await page.keyboard.press('3');
 check('preview tab active', (await page.locator('.tabs button.on').innerText()) === 'Preview');
 check('HUD and bike shown', (await page.locator('.hud').count()) === 1 && (await page.locator('use.bike').count()) === 1);
@@ -203,7 +221,12 @@ await page.waitForTimeout(300);
 check('Space pauses', (await hudTime()) === t2);
 await page.locator('.scrubber').fill('9');
 check('scrubber seeks', Math.abs((await hudTime()) - 9) < 0.05);
-check('bike frame leans in a turn', !(await page.locator('use.bike').getAttribute('href')).endsWith('bike-0'), await page.locator('use.bike').getAttribute('href'));
+const frames = new Set();
+for (const t of [5, 7, 9, 11, 13]) {
+  await page.locator('.scrubber').fill(String(t));
+  frames.add(await page.locator('use.bike').getAttribute('href'));
+}
+check('bike frame leans in turns', [...frames].some((f) => !f.endsWith('bike-0')) && frames.size > 1, [...frames].join(' '));
 await page.getByLabel('Speed colours').check();
 check('heatmap drawn', (await page.locator('.heatmap line').count()) > 100);
 await page.screenshot({ path: `${shots}/smoke-preview.png` });

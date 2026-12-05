@@ -6,6 +6,7 @@ import { MODE_READY, ModeTabs } from '../editor/panels/ModeTabs';
 import { ParamsPanel } from '../editor/panels/ParamsPanel';
 import { SelectionPanel } from '../editor/panels/SelectionPanel';
 import { TurnPanel } from '../editor/panels/TurnPanel';
+import { useFluidPath } from '../fluid/useFluidPath';
 import { buildPath } from '../geometry/route';
 import { Hud } from '../preview/Hud';
 import { PreviewLayer } from '../preview/PreviewLayer';
@@ -83,8 +84,13 @@ function onKey(e: KeyboardEvent) {
 
 export function App() {
   const track = useEditor((s) => s.track);
-  const path = useMemo(() => buildPath(track), [track]);
+  const geo = useMemo(() => buildPath(track), [track]);
+  const fluid = useFluidPath(track, geo);
   const mode = useEditor((s) => s.mode);
+  // Route editing works on the geometric line (clicks, ghosts and turn arcs refer to it);
+  // the other modes show and simulate the fluid line when there is one.
+  const path = mode === 'route' ? geo : fluid.path;
+  const underlay = mode === 'route' && fluid.path !== geo ? fluid.path : undefined;
   const hasRoute = track.route.turns.length > 0;
   const sim = useMemo(() => (mode === 'preview' && hasRoute ? simulate(path, track.params.sim) : null), [mode, hasRoute, path, track.params.sim]);
   runTime.current = sim?.time ?? 0;
@@ -109,12 +115,13 @@ export function App() {
         {mode === 'route' && <TurnPanel path={path} />}
         {mode === 'layout' && <SelectionPanel />}
         {mode === 'preview' && (hasRoute ? <PreviewPanel sim={sim} /> : <p className="muted">{S.noRoutePreview}</p>)}
-        <ParamsPanel />
+        <ParamsPanel fluid={fluid} />
         <IssuesPanel path={path} hasRoute={hasRoute} />
       </aside>
       <main className="stage">
         <EditorCanvas
           path={path}
+          underlay={underlay}
           showPath={hasRoute || mode === 'route'}
           overlay={sim ? (api) => <PreviewLayer path={path} sim={sim} onFollow={api.centreOn} /> : undefined}
         />

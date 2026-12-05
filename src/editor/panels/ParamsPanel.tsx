@@ -1,3 +1,4 @@
+import type { FluidStatus } from '../../fluid/useFluidPath';
 import { useEditor } from '../../app/store';
 import { S } from '../../app/strings';
 import { SKILL_PRESETS } from '../../model/defaults';
@@ -19,8 +20,9 @@ function Slider(props: { value: number; min: number; max: number; step: number; 
   );
 }
 
-export function ParamsPanel() {
+export function ParamsPanel({ fluid }: { fluid?: { status: FluidStatus; ms?: number } }) {
   const p = useEditor((s) => s.track.params);
+  const mode = useEditor((s) => s.mode);
   const set = (patch: Partial<TrackParams>) => useEditor.getState().apply((t) => setParams(t, patch));
 
   return (
@@ -62,7 +64,10 @@ export function ParamsPanel() {
           <span>{S.fluidityEnds[1]}</span>
         </span>
       </label>
-      {p.fluidity > 0 && <p className="chip">{S.fluidityPending}</p>}
+      {fluid?.status === 'solving' && <p className="muted small">{S.fluidSolving}</p>}
+      {fluid?.status === 'ready' && fluid.ms !== undefined && <p className="muted small">{S.fluidReady(fluid.ms)}</p>}
+      {fluid?.status === 'failed' && <p className="chip">{S.fluidFailed}</p>}
+      {fluid && fluid.status !== 'off' && mode === 'route' && <p className="muted small">{S.fluidRouteHint}</p>}
 
       <h2>{S.grid}</h2>
       <div className="row">

@@ -56,3 +56,29 @@ export function polyline(path: Path, step = 0.1): Vec[] {
   }
   return pts;
 }
+
+/** Integral of κ from 0 to s (κ is piecewise constant on the geometric path). */
+export function kappaIntegral(path: Path): (s: number) => number {
+  const off = segOffsets(path);
+  const base: number[] = [];
+  let acc = 0;
+  path.segs.forEach((seg) => {
+    base.push(acc);
+    acc += seg.kind === 'arc' ? seg.s * (seg.len / seg.r) : 0;
+  });
+  const n = path.segs.length;
+  return (s: number) => {
+    if (n === 0) return 0;
+    const x = Math.max(0, Math.min(path.length, s));
+    let lo = 0;
+    let hi = n - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (off[mid]! <= x) lo = mid;
+      else hi = mid - 1;
+    }
+    const seg = path.segs[lo]!;
+    const k = seg.kind === 'arc' ? seg.s / seg.r : 0;
+    return base[lo]! + k * (x - off[lo]!);
+  };
+}
