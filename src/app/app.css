@@ -419,3 +419,187 @@ body,
 .panel .row button {
   padding: 4px 8px;
 }
+
+/* ---- M3 route mode ---- */
+.panel button.on {
+  background: #1d1d1f;
+  color: #fff;
+  border-color: #1d1d1f;
+}
+
+.turn-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid #f1f3f5;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.turn-list li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.turn-list li:hover {
+  background: #f8f9fa;
+}
+
+.turn-list li.on {
+  background: #e7f5ff;
+}
+
+.turn-list li.in-repeat {
+  border-left: 3px solid #845ef7;
+  padding-left: 5px;
+}
+
+.turn-list li.repeat-first {
+  border-top: 1px dashed #d0bfff;
+}
+
+.turn-list li.repeat-last {
+  border-bottom: 1px dashed #d0bfff;
+}
+
+.turn-list .num {
+  color: #868e96;
+  min-width: 2.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.turn-list .label {
+  font-weight: 600;
+}
+
+.turn-list .mark {
+  font-size: 9px;
+}
+
+.turn-list .mark.error {
+  color: #c92a2a;
+}
+
+.turn-list .mark.warn {
+  color: #e67700;
+}
+
+.turn-list .mark.info {
+  color: #1971c2;
+}
+
+.turn-list .badge {
+  margin-left: auto;
+  font-size: 11px;
+  color: #5f3dc4;
+  font-weight: 700;
+}
+
+.turn-list li.route-end {
+  color: #1971c2;
+  font-size: 12px;
+  cursor: default;
+}
+
+.committed.dim .route {
+  stroke-opacity: 0.45;
+}
+
+.arrows polyline {
+  fill: none;
+  stroke: var(--route);
+  stroke-width: 1.5;
+}
+
+.ghost-main {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 3;
+  stroke-opacity: 0.8;
+}
+
+.ghost-out {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+  stroke-opacity: 0.8;
+}
+
+.ghost.invalid .ghost-main,
+.ghost.invalid .ghost-out {
+  stroke: #c92a2a;
+  stroke-dasharray: 6 4;
+}
+
+.ghost-anchor {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 1.5;
+}
+
+.ghost.invalid .ghost-anchor {
+  stroke: #c92a2a;
+}
+
+.ghost-pivot {
+  fill: #fff;
+  stroke: #1971c2;
+  stroke-width: 1.5;
+}
+
+.turn-highlight {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 6;
+  stroke-opacity: 0.35;
+  stroke-linecap: round;
+}
+
+.pivot polygon {
+  fill: #fff;
+  stroke: #5f3dc4;
+  stroke-width: 1.5;
+}
+
+.pivot.selected polygon {
+  fill: #5f3dc4;
+}
+
+.labels .pivot-label {
+  fill: #5f3dc4;
+  font-weight: 600;
+}
+
+.centre-handle line,
+.centre-handle circle {
+  stroke: #1971c2;
+  stroke-width: 1.5;
+  fill: #fff;
+}
+
+.centre-handle .spoke {
+  stroke-dasharray: 2 3;
+  stroke-width: 1;
+}
+
+.centre-handle.pinned circle {
+  fill: #d0ebff;
+}
+
+.issue-markers circle {
+  fill: none;
+  stroke: #c92a2a;
+  stroke-width: 2;
+}
+
+.statusbar .hint.warn {
+  color: #c92a2a;
+}

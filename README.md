@@ -39,14 +39,18 @@ docs/           spec and reference material
 | M0 scaffold | done |
 | M1 geometry core + tests (G1–G21, F1, F1b, F2, F5, F6, repeats) | done |
 | M2 editor layout (place/move cones, gates, numeric input, undo, save/load) | done |
-| M3 route mode (live preview, side-by-click, laps, pivots) | next |
-| M4 sim + sprites + animation, M4b fluidity solver | — |
+| M3 route mode (live preview, side-by-click, laps, pivots) | done |
+| M4 sim + sprites + animation, M4b fluidity solver | next |
 | M5 print / export | — |
 | M6 polish | — |
 
 Layout mode works: click to add cones (grid snap, Alt to bypass), drag cones and gates,
 rotate gates with their handle, type coordinates or offsets from another cone, place a
 separate finish gate, undo/redo, autosave, and Open/Save `.track.json` files. Riding
-parameters (R, clearance, centre mode, fluidity) are stored with the track. The
-geometric line is drawn when a track has a route: only the GP-8 example has one until
-Route mode (M3).
+parameters (R, clearance, centre mode, fluidity) are stored with the track.
+
+Route mode (2): hover near a cone to preview the turn, click on the side the bike should
+pass (Tab flips), click the same cone again for a lap, Alt+click or the Pivot tool for a
+free pivot. Select turns in the list (Shift+click for a range to repeat) or Ctrl+click an
+arc; flip (X), change laps, graze/cone centre (C), drag the graze centre handle to pin
+it, insert before, delete. Only the GP-8 example ships with a route.

@@ -3,6 +3,8 @@ import { gateFrame, gateToWorld } from '../geometry/gate';
 import { dist, dot, sub, type Vec } from '../geometry/vec';
 import type { GateKey } from '../model/ops';
 import type { Gate, Track } from '../model/types';
+import type { Path } from '../geometry/types';
+import { distPointPathSeg } from '../geometry/validate';
 
 export type Hit = { kind: 'cone'; id: string } | { kind: 'gateRotate'; key: GateKey } | { kind: 'gate'; key: GateKey } | null;
 
@@ -44,4 +46,25 @@ export function hitTest(track: Track, p: Vec, tol: number, selectedGate?: GateKe
   if (track.finish && onGate(track.finish, p, tol)) return { kind: 'gate', key: 'finish' };
   if (onGate(track.start, p, tol)) return { kind: 'gate', key: 'start' };
   return null;
+}
+
+/** route.turns index of the turn whose arc passes within tol of p (nearest wins), or null. */
+export function hitTurnArc(path: Path, p: Vec, tol: number): number | null {
+  let best: { src: number; d: number } | null = null;
+  for (const s of path.segs) {
+    if (s.kind !== 'arc') continue;
+    const d = distPointPathSeg(p, s);
+    const t = path.turns[s.turn];
+    if (t && d <= tol && (!best || d < best.d)) best = { src: t.src, d };
+  }
+  return best ? best.src : null;
+}
+
+export function hitPivot(track: Track, p: Vec, tol: number): string | null {
+  let best: { id: string; d: number } | null = null;
+  for (const q of track.pivots) {
+    const d = dist(q, p);
+    if (d <= Math.max(tol, 0.2) && (!best || d < best.d)) best = { id: q.id, d };
+  }
+  return best ? best.id : null;
 }

@@ -14,7 +14,7 @@ export const S = {
 
   // Modes
   modes: { layout: 'Layout', route: 'Route', preview: 'Preview' },
-  modeSoon: { route: 'Route editing arrives in M3', preview: 'Animation arrives in M4' },
+  modeSoon: { route: 'Route editing arrives in M3', preview: 'Animation arrives in M4' } as Record<string, string>,
 
   // Params
   params: 'Riding',
@@ -58,7 +58,7 @@ export const S = {
   length: 'Path length',
   issues: 'Issues',
   noIssues: 'No issues',
-  noRoute: 'No route yet. Route mode (M3) will let you build it by clicking cones.',
+  noRoute: 'No route yet. Switch to Route (2) and click near cones to build it.',
 
   // Canvas
   snap: 'snap',
@@ -66,6 +66,40 @@ export const S = {
   hintLayout: 'Click: add cone · Drag: move · Alt: no snap · Del: delete · Space/drag empty: pan · F: fit',
   hintPlaceFinish: 'Click where the finish gate goes · Esc: cancel',
   hintView: 'Drag: pan · Wheel: zoom · F: fit',
+
+  // Route
+  route: 'Route',
+  turns: 'Turns',
+  routeEmpty: 'Click near a cone, on the side the bike should pass, to add the first turn.',
+  routeEnd: 'new turns go here',
+  appendAtEnd: 'Back to the end',
+  pivotTool: 'Pivot',
+  pivotToolTitle: 'Next click places a free pivot (same as Alt+click)',
+  clearRoute: 'Clear route',
+  confirmClearRoute: 'Remove every turn of the route?',
+  turn: (n: number) => `Turn ${n}`,
+  turnsRange: (a: number, b: number) => `Turns ${a}–${b}`,
+  direction: 'Direction',
+  dirs: { L: 'Left (CCW)', R: 'Right (CW)' },
+  flip: 'Flip',
+  laps: 'Laps',
+  centreDefault: (m: string) => `Default (${m})`,
+  centrePinned: 'Centre pinned by hand.',
+  centreAuto: 'Auto centre',
+  insertBefore: 'Insert before',
+  deleteTurn: 'Delete turn',
+  deleteTurns: 'Delete turns',
+  repeat: 'Repeat',
+  repeatTimes: 'Times',
+  repeatApply: 'Apply',
+  repeatRemove: 'Remove repeat',
+  repeatOf: (n: number) => `×${n}`,
+  rangeHint: 'Shift+click another turn to select a range for repeating.',
+  pivotTurn: 'Free pivot',
+  insertingBefore: (n: number) => `Inserting before turn ${n}`,
+  clickToAdd: (label: string, lap: boolean) => (lap ? `Click: extra lap (${label})` : `Click: ${label}`),
+  hintRoute: 'Click near a cone on the side to pass · Alt+click: pivot · Ctrl+click: select turn · Backspace: remove last',
+  hintRouteKeys: 'Tab: flip side · Alt: pivot',
 
   undo: 'Undo',
   redo: 'Redo',

@@ -14,6 +14,14 @@ page.on('console', (m) => m.type() === 'error' && errors.push(`${m.text()} ${m.l
 page.on('dialog', (d) => d.accept());
 
 let failed = 0;
+/** Poll until fn() is truthy (UI updates land after effects), up to 2 s. */
+const eventually = async (fn) => {
+  for (let i = 0; i < 40; i++) {
+    if (await fn()) return true;
+    await page.waitForTimeout(50);
+  }
+  return false;
+};
 const check = (name, ok, extra = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? ` (${extra})` : ''}`);
   if (!ok) failed++;
@@ -63,7 +71,7 @@ await page.mouse.up();
 const after = await field('y').inputValue();
 check('drag moves the cone', after !== before, `${before} → ${after}`);
 await page.keyboard.press('Control+z');
-check('one undo reverts the whole drag', (await field('y').inputValue()) === before);
+check('one undo reverts the whole drag', await eventually(async () => (await field('y').inputValue()) === before));
 
 // Relative placement.
 await page.locator('.field', { hasText: 'Relative to' }).locator('select').selectOption({ label: 'A' });
@@ -104,6 +112,80 @@ check('reload restores the track', (await courseCones()) === 3);
 await page.locator('select.examples').selectOption({ label: 'Shiso GP' }).catch(() => page.locator('select.examples').selectOption({ index: 5 }));
 check('example loads', (await courseCones()) > 3);
 await page.screenshot({ path: `${shots}/smoke-example.png` });
+
+// ---- Route mode (M3) ----
+await page.locator('select.examples').selectOption({ label: 'Rotation GP' });
+await page.keyboard.press('2');
+check('route mode tab active', (await page.locator('.tabs button.on').innerText()) === 'Route');
+const coneBox = async (i) => {
+  const b = await page.locator('svg.viewport circle.cone:not(.gate-cone)').nth(i).boundingBox();
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+};
+const turnLabels = () => page.locator('.turn-list li:not(.route-end) .label').allInnerTexts();
+const cA = await coneBox(0);
+const cB = await coneBox(1);
+await page.mouse.move(cA.x + 30, cA.y);
+check('hover shows a ghost', (await page.locator('g.ghost').count()) === 1);
+check('status bar names the candidate', (await page.locator('.statusbar .hint').innerText()).includes('A L'));
+await page.keyboard.press('Tab');
+check('Tab flips the candidate', (await page.locator('.statusbar .hint').innerText()).includes('A R'));
+await page.keyboard.press('Tab');
+await page.mouse.click(cA.x + 30, cA.y);
+await page.mouse.click(cB.x - 30, cB.y);
+check('two clicks build A L, B R', JSON.stringify(await turnLabels()) === JSON.stringify(['A L', 'B R']));
+await page.mouse.click(cB.x + 30, cB.y);
+check('clicking the same cone adds a lap', JSON.stringify(await turnLabels()) === JSON.stringify(['A L', 'B R ×2']));
+await page.keyboard.press('Control+z');
+// Heading back down from B, the rider's right is screen-left: pass A on the right → L.
+await page.mouse.click(cA.x - 30, cA.y);
+check('route A L, B R, A L', JSON.stringify(await turnLabels()) === JSON.stringify(['A L', 'B R', 'A L']));
+await page.keyboard.press('Backspace');
+check('Backspace removes the last turn', (await turnLabels()).length === 2);
+
+// Select a turn from the list, flip it, set laps.
+await page.locator('.turn-list li', { hasText: 'B R' }).click();
+check('turn editor opens', (await page.locator('.editor h3').innerText()).startsWith('Turn 2'));
+await page.keyboard.press('x');
+check('X flips the selected turn', JSON.stringify(await turnLabels()) === JSON.stringify(['A L', 'B L']));
+await field('Laps').fill('3');
+await field('Laps').press('Enter');
+check('laps field', JSON.stringify(await turnLabels()) === JSON.stringify(['A L', 'B L ×3']));
+await page.keyboard.press('Escape');
+
+// Ctrl+click on an arc selects its turn.
+const arcPt = await page.evaluate(() => {
+  const el = document.querySelector('svg.viewport path.route');
+  const len = el.getTotalLength();
+  const p = el.getPointAtLength(len * 0.5);
+  const m = el.getScreenCTM();
+  return { x: p.x * m.a + p.y * m.c + m.e, y: p.x * m.b + p.y * m.d + m.f };
+});
+await page.keyboard.down('Control');
+await page.mouse.click(arcPt.x, arcPt.y);
+await page.keyboard.up('Control');
+check('Ctrl+click on the path selects a turn', (await page.locator('.turn-list li.on').count()) === 1);
+await page.keyboard.press('Escape');
+
+// Pivot via the tool button, then Alt+click.
+await page.getByRole('button', { name: /Pivot/ }).click();
+await page.mouse.click(cA.x - 120, (cA.y + cB.y) / 2);
+check('pivot tool adds a pivot turn', (await turnLabels()).at(-1)?.startsWith('P1'));
+await page.keyboard.down('Alt');
+await page.mouse.click(cA.x + 120, (cA.y + cB.y) / 2);
+await page.keyboard.up('Alt');
+check('Alt+click adds another pivot', (await turnLabels()).at(-1)?.startsWith('P2'));
+check('pivots drawn', (await page.locator('g.pivot').count()) === 2);
+await page.screenshot({ path: `${shots}/smoke-route.png` });
+
+// Insert before turn 2.
+await page.locator('.turn-list li', { hasText: 'B L' }).click();
+await page.getByRole('button', { name: 'Insert before' }).click();
+await page.keyboard.down('Alt');
+await page.mouse.click(cA.x + 150, cA.y - 40);
+await page.keyboard.up('Alt');
+const afterIns = await turnLabels();
+check('insert before turn 2', afterIns[1]?.startsWith('P3') && afterIns[2] === 'B L ×3', afterIns.join(', '));
+await page.keyboard.press('Escape');
 
 check('no page errors', errors.length === 0, errors.join(' | '));
 await browser.close();

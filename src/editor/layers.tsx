@@ -1,5 +1,7 @@
 import { gateCones, gateToWorld } from '../geometry/gate';
-import type { Path } from '../geometry/types';
+import { sampleAt, segOffsets } from '../geometry/sample';
+import type { Path, ResolvedTurn } from '../geometry/types';
+import type { Vec } from '../geometry/vec';
 import type { GateKey } from '../model/ops';
 import type { Gate, Track } from '../model/types';
 import { rotateHandle } from './hitTest';
@@ -12,6 +14,7 @@ export const CONE_R = 0.16;
 export function trackBounds(track: Track, path?: Path): Bounds {
   const pts = [
     ...track.cones.map((c) => ({ x: c.x, y: c.y })),
+    ...track.pivots.map((c) => ({ x: c.x, y: c.y })),
     ...gateCones(track.start),
     ...(track.finish ? gateCones(track.finish) : []),
   ];
@@ -124,6 +127,11 @@ export function Labels({ track, px }: { track: Track; px: number }) {
           {c.label ?? ''}
         </text>
       ))}
+      {track.pivots.map((q) => (
+        <text key={q.id} className="pivot-label" x={q.x + 7 * px} y={-q.y + 12 * px} fontSize={10 * px}>
+          {q.id}
+        </text>
+      ))}
       <GateLabel gate={track.start} text={track.finish ? 'S' : 'S/G'} px={px} />
       {track.finish && <GateLabel gate={track.finish} text="G" px={px} />}
     </g>
@@ -166,6 +174,101 @@ export function ScaleBar({ view, w, h }: { view: View; w: number; h: number }) {
       <text x={x0 + nice / 2} y={y0 - 6 * px} fontSize={12 * px} textAnchor="middle">
         {nice} m
       </text>
+    </g>
+  );
+}
+
+/** Direction chevrons every `every` metres along the path, sized in screen pixels. */
+export function Arrows({ path, px, every = 3 }: { path: Path; px: number; every?: number }) {
+  if (path.length < every) return null;
+  const off = segOffsets(path);
+  const out: React.ReactNode[] = [];
+  const a = 5 * px;
+  for (let s = every / 2; s < path.length; s += every) {
+    const { p, heading } = sampleAt(path, s, off);
+    const c = Math.cos(heading);
+    const n = Math.sin(heading);
+    // chevron: two strokes meeting at the tip
+    const tip = { x: p.x + c * a, y: p.y + n * a };
+    const l = { x: p.x - c * a - n * a, y: p.y - n * a + c * a };
+    const r = { x: p.x - c * a + n * a, y: p.y - n * a - c * a };
+    out.push(<polyline key={s} points={`${l.x},${l.y} ${tip.x},${tip.y} ${r.x},${r.y}`} />);
+  }
+  return <g className="arrows">{out}</g>;
+}
+
+export function Pivots({ track, px, selectedIds }: { track: Track; px: number; selectedIds?: Set<string> }) {
+  const a = 5 * px;
+  return (
+    <g className="pivots">
+      {track.pivots.map((q) => (
+        <g key={q.id} className={selectedIds?.has(q.id) ? 'pivot selected' : 'pivot'}>
+          <polygon points={`${q.x},${q.y + a} ${q.x + a},${q.y} ${q.x},${q.y - a} ${q.x - a},${q.y}`} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Highlight the arcs of the selected turns. */
+export function TurnHighlight({ path, srcFrom, srcTo }: { path: Path; srcFrom: number; srcTo: number }) {
+  const segs = path.segs.filter((s) => {
+    if (s.kind !== 'arc') return false;
+    const t = path.turns[s.turn];
+    return !!t && t.src >= srcFrom && t.src <= srcTo;
+  });
+  return <path className="turn-highlight" d={segsToD(segs)} />;
+}
+
+/** The graze centre handle (+) of a turn, with a line from the cone. */
+export function CentreHandle({ turn, px, pinned }: { turn: ResolvedTurn; px: number; pinned: boolean }) {
+  const c = turn.centre;
+  const a = 6 * px;
+  return (
+    <g className={pinned ? 'centre-handle pinned' : 'centre-handle'}>
+      <line className="spoke" x1={turn.anchor.x} y1={turn.anchor.y} x2={c.x} y2={c.y} />
+      <circle cx={c.x} cy={c.y} r={a * 1.2} />
+      <line x1={c.x - a} y1={c.y} x2={c.x + a} y2={c.y} />
+      <line x1={c.x} y1={c.y - a} x2={c.x} y2={c.y + a} />
+    </g>
+  );
+}
+
+/** Ghost of the candidate turn in Route mode: the line in and the arc, then the line out (dashed). */
+export function Ghost({ path, main, out, invalid, anchor, newPivot, px }: {
+  path: Path;
+  main: number[];
+  out: number[];
+  invalid: boolean;
+  anchor: Vec;
+  newPivot: boolean;
+  px: number;
+}) {
+  const pick = (ix: number[]) => ix.map((i) => path.segs[i]!).filter(Boolean);
+  const a = 5 * px;
+  return (
+    <g className={invalid ? 'ghost invalid' : 'ghost'}>
+      <path className="ghost-main" d={segsToD(pick(main))} />
+      <path className="ghost-out" d={segsToD(pick(out))} />
+      {newPivot ? (
+        <polygon className="ghost-pivot" points={`${anchor.x},${anchor.y + a} ${anchor.x + a},${anchor.y} ${anchor.x},${anchor.y - a} ${anchor.x - a},${anchor.y}`} />
+      ) : (
+        <circle className="ghost-anchor" cx={anchor.x} cy={anchor.y} r={9 * px} />
+      )}
+    </g>
+  );
+}
+
+/** Rings around cones named by error issues (e.g. CONE_HIT). */
+export function IssueMarkers({ track, path, px }: { track: Track; path: Path; px: number }) {
+  const ids = new Set(path.issues.filter((i) => i.coneId && i.severity !== 'info').map((i) => i.coneId!));
+  return (
+    <g className="issue-markers">
+      {track.cones
+        .filter((c) => ids.has(c.id))
+        .map((c) => (
+          <circle key={c.id} cx={c.x} cy={c.y} r={11 * px} />
+        ))}
     </g>
   );
 }

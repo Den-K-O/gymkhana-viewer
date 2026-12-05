@@ -476,6 +476,32 @@ subject to |κ(s)| ≤ 1/R
      handle around the cone and pins `offsetAngle`; double-click returns it to auto.
      The touch point is marked with a small tick.
    - Turn list sidebar: `1. A L`, `2. C R ×2`, …, with the issue icons.
+   - **As built (M3), deviations and details:**
+     - The candidate is the nearest cone or pivot within 3 m (or 40 px) of the cursor.
+       The approach for the side rule runs from the anchor before the insertion
+       point (or the start point).
+     - **Ctrl/Cmd + click** on an arc selects its turn. A plain click always adds a
+       turn: graze arcs pass within c of the cones, so plain arc-clicking would
+       collide with "click near a cone". The turn list is the main way to select.
+     - Clicking the anchor of the turn just before the insertion point adds a lap
+       (same direction). Laps are set exactly in the turn editor (no Shift+click).
+     - A **pivot** turns towards the side it is placed on, relative to the heading
+       at the insertion point (previous anchor minus the one before it, or the
+       start gate's axis). Pivots snap to the grid. Besides Alt+click there is a
+       **Pivot** tool button, because many Linux window managers take Alt+drag.
+       Pivots can be dragged in Route mode; a pivot no turn uses is deleted.
+     - **Insert before** (turn editor) sets an insertion cursor shown in the list;
+       clicks then insert there and the cursor advances. Esc or "Back to the end"
+       returns to appending. Backspace removes the turn before the cursor.
+     - Keys: X flips the selected turn (drops a pinned centre), C toggles graze /
+       cone-centred, Del/Backspace deletes the selected turn(s), Tab flips the
+       candidate.
+     - Range: Shift+click in the list selects a range for "Repeat ×N" (replaces
+       overlapping blocks) or deletion. Insertion shifts repeat blocks and print
+       splits.
+     - The ghost turns red when the candidate adds an error or warning (e.g.
+       `CONE_HIT`); the status bar shows the reason. Cones named by issues get a
+       red ring. Chevrons every 3 m show the direction of travel.
 3. **Preview / Animate** (3): §6.
 
 ### 5.3 Global controls

@@ -8,8 +8,13 @@ import type { GateKey } from '../model/ops';
 import type { Track } from '../model/types';
 
 export type Mode = 'layout' | 'route' | 'preview';
-export type Tool = 'select' | 'placeFinish';
-export type Selection = { kind: 'cone'; id: string } | { kind: 'gate'; key: GateKey } | null;
+export type Tool = 'select' | 'placeFinish' | 'pivot';
+export type Selection =
+  | { kind: 'cone'; id: string }
+  | { kind: 'gate'; key: GateKey }
+  /** Turns [index, end ?? index] of route.turns (a range is made by shift-clicking the list). */
+  | { kind: 'turn'; index: number; end?: number }
+  | null;
 
 const HISTORY_LIMIT = 200;
 
@@ -24,6 +29,8 @@ export interface EditorState {
   tool: Tool;
   /** Incremented on every load(); the canvas re-fits when it changes. */
   loadSeq: number;
+  /** Route mode: new turns are inserted before this index (null = appended at the end). */
+  insertAt: number | null;
 
   /** Apply an edit as one undo step (no-op if the function returns the same track). */
   apply: (fn: (t: Track) => Track) => void;
@@ -38,6 +45,7 @@ export interface EditorState {
   select: (s: Selection) => void;
   setMode: (m: Mode) => void;
   setTool: (t: Tool) => void;
+  setInsertAt: (i: number | null) => void;
 }
 
 const push = (past: Track[], t: Track) => [...past, t].slice(-HISTORY_LIMIT);
@@ -51,6 +59,7 @@ export const useEditor = create<EditorState>()((set, get) => ({
   mode: 'layout',
   tool: 'select',
   loadSeq: 0,
+  insertAt: null,
 
   apply: (fn) => {
     const { track, past, gestureBase } = get();
@@ -77,23 +86,35 @@ export const useEditor = create<EditorState>()((set, get) => ({
     const { past, track, future } = get();
     const prev = past[past.length - 1];
     if (!prev) return;
-    set({ track: prev, past: past.slice(0, -1), future: [track, ...future], selection: validSelection(get().selection, prev) });
+    set({ track: prev, past: past.slice(0, -1), future: [track, ...future], ...fixRefs(get(), prev) });
   },
   redo: () => {
     const { past, track, future } = get();
     const next = future[0];
     if (!next) return;
-    set({ track: next, past: push(past, track), future: future.slice(1), selection: validSelection(get().selection, next) });
+    set({ track: next, past: push(past, track), future: future.slice(1), ...fixRefs(get(), next) });
   },
-  load: (t) => set((s) => ({ track: t, past: [], future: [], gestureBase: null, selection: null, tool: 'select', loadSeq: s.loadSeq + 1 })),
+  load: (t) =>
+    set((s) => ({ track: t, past: [], future: [], gestureBase: null, selection: null, tool: 'select', insertAt: null, loadSeq: s.loadSeq + 1 })),
   select: (s) => set({ selection: s }),
-  setMode: (m) => set({ mode: m, tool: 'select' }),
+  setMode: (m) => set((s) => ({ mode: m, tool: 'select', insertAt: null, selection: m === s.mode ? s.selection : null })),
   setTool: (t) => set({ tool: t }),
+  setInsertAt: (i) => set((s) => ({ insertAt: i === null || i >= s.track.route.turns.length ? null : Math.max(0, i) })),
 }));
 
 /** Drop a selection that no longer exists in the given track. */
-function validSelection(sel: Selection, t: Track): Selection {
+export function validSelection(sel: Selection, t: Track): Selection {
   if (!sel) return null;
   if (sel.kind === 'cone') return t.cones.some((c) => c.id === sel.id) ? sel : null;
+  if (sel.kind === 'turn') {
+    const n = t.route.turns.length;
+    if (sel.index >= n) return null;
+    return sel.end !== undefined && sel.end >= n ? { kind: 'turn', index: sel.index, end: n - 1 } : sel;
+  }
   return sel.key === 'finish' && !t.finish ? null : sel;
+}
+
+/** Selection and insert cursor adjusted to a track restored by undo/redo. */
+function fixRefs(s: EditorState, t: Track): Pick<EditorState, 'selection' | 'insertAt'> {
+  return { selection: validSelection(s.selection, t), insertAt: s.insertAt !== null && s.insertAt < t.route.turns.length ? s.insertAt : null };
 }

@@ -1,34 +1,65 @@
 /**
- * The editing canvas (SPEC §5.1–5.2, Layout mode).
+ * The editing canvas (SPEC §5.1–5.2).
  *
- * Pointer handling is a small state machine around geometric hit-testing:
+ * Pointer handling is a small state machine around geometric hit-testing.
+ * Layout mode:
  *  - press on a cone / gate → drag it (one undo step per drag); grid snap unless Alt
  *  - press on the selected gate's handle → rotate it (15° steps unless Alt)
  *  - press on empty space → pan if the pointer moves, otherwise a click:
  *    add a cone (or place the finish gate when that tool is active)
- *  - middle button or Space + drag → pan; wheel → zoom at the cursor
+ * Route mode:
+ *  - hover → live candidate turn around the nearest cone or pivot (side rule, Tab flips)
+ *  - click → commit it; Alt+click (or the Pivot tool) → free pivot at the cursor
+ *  - Ctrl+click an arc → select that turn; drag a pivot to move it; drag the selected
+ *    graze turn's centre handle to pin it, double-click it to return to auto
+ * Both: middle button or Space + drag → pan; wheel → zoom at the cursor.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEditor } from '../app/store';
 import { S } from '../app/strings';
 import { gateFrame } from '../geometry/gate';
+import { buildPath } from '../geometry/route';
 import type { Path } from '../geometry/types';
-import { angleOf, sub, type Vec } from '../geometry/vec';
+import { angleOf, dist, sub, type Vec } from '../geometry/vec';
 import { addCone, getGate, moveCone, placeFinish, snap, snapPoint, updateGate, type GateKey } from '../model/ops';
-import { hitTest, type Hit } from './hitTest';
-import { Cones, GateShape, Grid, Labels, PathShape, RotateHandle, ScaleBar, trackBounds } from './layers';
+import { movePivot, turnLabel, updateTurn } from '../model/routeOps';
+import { hitPivot, hitTest, hitTurnArc, type Hit } from './hitTest';
+import {
+  Arrows,
+  CentreHandle,
+  Cones,
+  GateShape,
+  Ghost,
+  Grid,
+  IssueMarkers,
+  Labels,
+  PathShape,
+  Pivots,
+  RotateHandle,
+  ScaleBar,
+  TurnHighlight,
+  trackBounds,
+} from './layers';
+import { ghostSegs, newErrors, routeCandidate, type Candidate } from './routeHover';
 import { useView, type View } from './useView';
 
 type Drag =
   | { kind: 'cone'; id: string; offset: Vec }
   | { kind: 'gate'; key: GateKey; offset: Vec }
   | { kind: 'rotate'; key: GateKey }
+  | { kind: 'pivot'; id: string; offset: Vec }
+  | { kind: 'handle'; index: number; anchor: Vec }
   | { kind: 'pan'; startX: number; startY: number; view: View }
-  | { kind: 'pending'; startX: number; startY: number; view: View; world: Vec };
+  | { kind: 'pending'; startX: number; startY: number; view: View; world: Vec; pivotId?: string };
 
 const CLICK_SLOP_PX = 4;
 const PICK_PX = 8;
 const ROTATE_STEP = Math.PI / 12;
+/** Route mode: how far from a cone the cursor may be for it to be the candidate, metres. */
+const REACH_M = 3;
+
+const candKey = (c: Candidate | null) => (c ? `${JSON.stringify(c.at)}|${c.dir}|${c.index}|${c.anchor.x},${c.anchor.y}|${c.lap}` : '');
+const anchorKey = (c: Candidate | null) => (c ? `${JSON.stringify(c.at)}|${c.newPivot ? `${c.anchor.x},${c.anchor.y}` : ''}` : '');
 
 export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean }) {
   const track = useEditor((s) => s.track);
@@ -36,23 +67,62 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
   const mode = useEditor((s) => s.mode);
   const tool = useEditor((s) => s.tool);
   const loadSeq = useEditor((s) => s.loadSeq);
+  const insertAt = useEditor((s) => s.insertAt);
   const { ref, size, view, setView, toWorld, zoomAt, fit } = useView();
 
   const drag = useRef<Drag | null>(null);
   const space = useRef(false);
+  const last = useRef<{ p: Vec; alt: boolean } | null>(null);
+  const flip = useRef<{ key: string; on: boolean }>({ key: '', on: false });
   const [hover, setHover] = useState<Hit>(null);
+  const [hoverPivot, setHoverPivot] = useState<string | null>(null);
   const [cursor, setCursor] = useState<Vec | null>(null);
+  const [cand, setCand] = useState<Candidate | null>(null);
 
   const px = 1 / view.zoom;
   const selectedGate = selection?.kind === 'gate' ? selection.key : undefined;
-  const editing = mode === 'layout';
+  const layout = mode === 'layout';
+  const route = mode === 'route';
 
   // Fit when a track is loaded or the canvas first gets its size.
   useEffect(() => {
     fit(trackBounds(useEditor.getState().track));
   }, [loadSeq, size.w, size.h, fit]);
 
-  // Space held → pan mode; F → fit.
+  // --- Route candidate -------------------------------------------------------------
+  const computeCand = (p: Vec, alt: boolean): Candidate | null => {
+    const st = useEditor.getState();
+    if (st.mode !== 'route') return null;
+    const { step, snap: snapOnGrid } = st.track.params.grid;
+    const opts = {
+      insertAt: st.insertAt,
+      pivot: alt || st.tool === 'pivot',
+      reach: Math.max(REACH_M, 40 / view.zoom),
+      snap: (q: Vec) => snapPoint(q.x, q.y, step, snapOnGrid),
+    };
+    const plain = routeCandidate(st.track, p, { ...opts, flip: false });
+    if (!plain) return null;
+    const k = anchorKey(plain);
+    if (flip.current.key !== k) flip.current = { key: k, on: false };
+    return flip.current.on ? routeCandidate(st.track, p, { ...opts, flip: true }) : plain;
+  };
+  const refreshCand = () => {
+    const l = last.current;
+    const next = l && !drag.current ? computeCand(l.p, l.alt) : null;
+    setCand((cur) => (candKey(cur) === candKey(next) ? cur : next));
+  };
+  // Recompute when the track, mode, tool or insertion point changes under a still cursor.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(refreshCand, [track, mode, tool, insertAt]);
+
+  const candPath = useMemo(() => (cand ? buildPath(cand.track) : null), [cand]);
+  const ghost = useMemo(() => {
+    if (!cand || !candPath) return null;
+    const errs = newErrors(path, candPath);
+    return { ...ghostSegs(candPath, cand.index), errs };
+  }, [cand, candPath, path]);
+
+  // --- Keys: Space pans, F fits, Tab flips the candidate, Alt previews a pivot ----------
   useEffect(() => {
     const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;
     const down = (e: KeyboardEvent) => {
@@ -61,10 +131,24 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
         space.current = true;
         e.preventDefault();
       }
-      if (e.key === 'f' && !e.ctrlKey && !e.metaKey) fit(trackBounds(useEditor.getState().track));
+      if (e.key === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) fit(trackBounds(useEditor.getState().track, path));
+      if (useEditor.getState().mode !== 'route') return;
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        flip.current = { key: flip.current.key, on: !flip.current.on };
+        refreshCand();
+      } else if (e.key === 'Alt') {
+        e.preventDefault();
+        if (last.current) last.current = { ...last.current, alt: true };
+        refreshCand();
+      }
     };
     const up = (e: KeyboardEvent) => {
       if (e.code === 'Space') space.current = false;
+      if (e.key === 'Alt' && last.current) {
+        last.current = { ...last.current, alt: false };
+        refreshCand();
+      }
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -72,7 +156,7 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
     };
-  }, [fit]);
+  });
 
   // Non-passive wheel listener so the page never scrolls while zooming.
   useEffect(() => {
@@ -89,16 +173,43 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
   const snapOn = (e: { altKey: boolean }) => track.params.grid.snap && !e.altKey;
   const snapped = (p: Vec, e: { altKey: boolean }) => snapPoint(p.x, p.y, track.params.grid.step, snapOn(e));
 
+  // The selected single turn and its graze centre handle.
+  const selTurn = selection?.kind === 'turn' ? selection : null;
+  const handleTurn =
+    route && selTurn && (selTurn.end ?? selTurn.index) === selTurn.index
+      ? path.turns.find((t) => t.src === selTurn.index && t.mode === 'graze')
+      : undefined;
+  const handlePinned = !!(selTurn && track.route.turns[selTurn.index]?.offsetAngle !== undefined);
+
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     ref.current?.setPointerCapture(e.pointerId);
     const st = useEditor.getState();
     const p = toWorld(e.clientX, e.clientY);
-    if (e.button === 1 || space.current || (e.button === 0 && !editing)) {
+    if (e.button === 1 || space.current || (e.button === 0 && !layout && !route)) {
       drag.current = { kind: 'pan', startX: e.clientX, startY: e.clientY, view };
       return;
     }
     if (e.button !== 0) return;
-    const hit = st.tool === 'select' ? hitTest(st.track, p, PICK_PX * px, selectedGate) : null;
+    const tol = PICK_PX * px;
+
+    if (route) {
+      if (handleTurn && dist(handleTurn.centre, p) <= tol * 1.5) {
+        st.beginGesture();
+        drag.current = { kind: 'handle', index: handleTurn.src, anchor: handleTurn.anchor };
+        return;
+      }
+      if (e.ctrlKey || e.metaKey) {
+        const i = hitTurnArc(path, p, tol);
+        st.select(i === null ? null : { kind: 'turn', index: i });
+        return;
+      }
+      const pivotId = !e.altKey && st.tool !== 'pivot' ? hitPivot(st.track, p, tol) : null;
+      drag.current = { kind: 'pending', startX: e.clientX, startY: e.clientY, view, world: p, pivotId: pivotId ?? undefined };
+      setCand(null);
+      return;
+    }
+
+    const hit = st.tool === 'select' ? hitTest(st.track, p, tol, selectedGate) : null;
     if (hit?.kind === 'cone') {
       const c = st.track.cones.find((k) => k.id === hit.id)!;
       st.select({ kind: 'cone', id: hit.id });
@@ -120,10 +231,14 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const p = toWorld(e.clientX, e.clientY);
     setCursor(p);
+    last.current = { p, alt: e.altKey };
     const d = drag.current;
     const st = useEditor.getState();
     if (!d) {
-      setHover(editing && st.tool === 'select' ? hitTest(st.track, p, PICK_PX * px, selectedGate) : null);
+      const tol = PICK_PX * px;
+      setHover(layout && st.tool === 'select' ? hitTest(st.track, p, tol, selectedGate) : null);
+      setHoverPivot(route && !e.altKey && st.tool !== 'pivot' ? hitPivot(st.track, p, tol) : null);
+      if (route) refreshCand();
       return;
     }
     switch (d.kind) {
@@ -144,8 +259,23 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
         st.preview((t) => updateGate(t, d.key, { rotation: a }));
         break;
       }
+      case 'pivot': {
+        const q = snapped({ x: p.x + d.offset.x, y: p.y + d.offset.y }, e);
+        st.preview((t) => movePivot(t, d.id, q.x, q.y));
+        break;
+      }
+      case 'handle': {
+        if (dist(p, d.anchor) > 1e-6) st.preview((t) => updateTurn(t, d.index, { offsetAngle: angleOf(sub(p, d.anchor)) }));
+        break;
+      }
       case 'pending':
-        if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > CLICK_SLOP_PX) drag.current = { ...d, kind: 'pan' };
+        if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > CLICK_SLOP_PX) {
+          if (d.pivotId) {
+            const q = st.track.pivots.find((k) => k.id === d.pivotId)!;
+            st.beginGesture();
+            drag.current = { kind: 'pivot', id: d.pivotId, offset: sub(q, d.world) };
+          } else drag.current = { ...d, kind: 'pan' };
+        }
         break;
       case 'pan':
         setView({ ...d.view, cx: d.view.cx - (e.clientX - d.startX) / d.view.zoom, cy: d.view.cy + (e.clientY - d.startY) / d.view.zoom });
@@ -158,9 +288,24 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
     drag.current = null;
     const st = useEditor.getState();
     if (!d) return;
-    if (d.kind === 'cone' || d.kind === 'gate' || d.kind === 'rotate') st.endGesture();
-    if (d.kind !== 'pending') return;
-    // A click on empty space.
+    if (d.kind === 'cone' || d.kind === 'gate' || d.kind === 'rotate' || d.kind === 'pivot' || d.kind === 'handle') st.endGesture();
+    if (d.kind !== 'pending') {
+      if (route) refreshCand();
+      return;
+    }
+    // A click on empty space (or on a pivot, without dragging it).
+    if (route) {
+      const c = computeCand(toWorld(e.clientX, e.clientY), e.altKey);
+      if (!c) {
+        st.select(null);
+        return;
+      }
+      st.apply(() => c.track);
+      if (st.insertAt !== null && !c.lap) st.setInsertAt(st.insertAt + 1);
+      if (st.tool === 'pivot') st.setTool('select');
+      flip.current = { key: '', on: false };
+      return;
+    }
     const q = snapped(d.world, e);
     if (st.tool === 'placeFinish') {
       st.apply((t) => placeFinish(t, q.x, q.y));
@@ -177,12 +322,58 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
     }
   };
 
+  const onDoubleClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    const p = toWorld(e.clientX, e.clientY);
+    if (route) {
+      if (handleTurn && dist(handleTurn.centre, p) <= PICK_PX * px * 1.5)
+        useEditor.getState().apply((t) => updateTurn(t, handleTurn.src, { offsetAngle: undefined }));
+      return;
+    }
+    if (!hitTest(track, p, PICK_PX * px)) fit(trackBounds(track, path));
+  };
+
   const vbW = size.w / view.zoom;
   const vbH = size.h / view.zoom;
   const viewBox = `${view.cx - vbW / 2} ${-view.cy - vbH / 2} ${vbW} ${vbH}`;
   const cursorStyle =
-    drag.current?.kind === 'pan' ? 'grabbing' : tool === 'placeFinish' ? 'crosshair' : hover ? (hover.kind === 'gateRotate' ? 'alias' : 'move') : editing ? 'crosshair' : 'grab';
-  const hint = !editing ? S.hintView : tool === 'placeFinish' ? S.hintPlaceFinish : S.hintLayout;
+    drag.current?.kind === 'pan'
+      ? 'grabbing'
+      : tool === 'placeFinish' || tool === 'pivot'
+        ? 'crosshair'
+        : route
+          ? hoverPivot
+            ? 'move'
+            : cand
+              ? 'pointer'
+              : 'default'
+          : hover
+            ? hover.kind === 'gateRotate'
+              ? 'alias'
+              : 'move'
+            : layout
+              ? 'crosshair'
+              : 'grab';
+
+  let hint: string = S.hintView;
+  if (layout) hint = tool === 'placeFinish' ? S.hintPlaceFinish : S.hintLayout;
+  else if (route) {
+    const where = insertAt !== null ? `${S.insertingBefore(insertAt + 1)} · ` : '';
+    if (cand && ghost?.errs.length) hint = `⚠ ${ghost.errs[0]!.message}`;
+    else if (cand) hint = `${where}${S.clickToAdd(turnLabel(cand.track, cand.track.route.turns[cand.index]!), cand.lap)} · ${S.hintRouteKeys}`;
+    else hint = `${where}${S.hintRoute}`;
+  }
+
+  // While previewing an appended turn, the current "finish from here" line is replaced by the ghost's.
+  const committed = route && cand && insertAt === null && path.segs.at(-1)?.kind === 'line' ? { ...path, segs: path.segs.slice(0, -1) } : path;
+  const selPivots = useMemo(() => {
+    if (!selTurn) return undefined;
+    const ids = new Set<string>();
+    for (let i = selTurn.index; i <= (selTurn.end ?? selTurn.index); i++) {
+      const t = track.route.turns[i];
+      if (t && 'pivot' in t.at) ids.add(t.at.pivot);
+    }
+    return ids;
+  }, [selTurn, track]);
 
   return (
     <div className="canvas-wrap">
@@ -194,10 +385,12 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerLeave={() => setCursor(null)}
-        onDoubleClick={(e) => {
-          if (!hitTest(track, toWorld(e.clientX, e.clientY), PICK_PX * px)) fit(trackBounds(track));
+        onPointerLeave={() => {
+          setCursor(null);
+          last.current = null;
+          if (!drag.current) setCand(null);
         }}
+        onDoubleClick={onDoubleClick}
       >
         <g transform="scale(1,-1)">
           <Grid view={view} w={size.w} h={size.h} />
@@ -205,14 +398,26 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
           {track.finish && (
             <GateShape gate={track.finish} gateKey="finish" selected={selectedGate === 'finish'} hovered={hover?.kind === 'gate' && hover.key === 'finish'} />
           )}
-          {showPath && <PathShape path={path} />}
+          {showPath && (
+            <g className={cand ? 'committed dim' : 'committed'}>
+              <PathShape path={committed} />
+              <Arrows path={committed} px={px} />
+            </g>
+          )}
+          {route && selTurn && <TurnHighlight path={path} srcFrom={selTurn.index} srcTo={selTurn.end ?? selTurn.index} />}
+          {route && cand && candPath && ghost && (
+            <Ghost path={candPath} main={ghost.main} out={ghost.out} invalid={ghost.errs.length > 0} anchor={cand.anchor} newPivot={cand.newPivot} px={px} />
+          )}
+          {showPath && <IssueMarkers track={track} path={path} px={px} />}
           <Cones
             track={track}
             px={px}
             selectedId={selection?.kind === 'cone' ? selection.id : undefined}
             hoverId={hover?.kind === 'cone' ? hover.id : undefined}
           />
-          {editing && selectedGate && getGate(track, selectedGate) && <RotateHandle gate={getGate(track, selectedGate)!} px={px} />}
+          <Pivots track={track} px={px} selectedIds={selPivots} />
+          {layout && selectedGate && getGate(track, selectedGate) && <RotateHandle gate={getGate(track, selectedGate)!} px={px} />}
+          {handleTurn && <CentreHandle turn={handleTurn} px={px} pinned={handlePinned} />}
         </g>
         <Labels track={track} px={px} />
         <ScaleBar view={view} w={size.w} h={size.h} />
@@ -221,7 +426,7 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
         <span>{cursor ? `x ${cursor.x.toFixed(2)}  y ${cursor.y.toFixed(2)} m` : ' '}</span>
         <span>{`${view.zoom.toFixed(1)} px/m`}</span>
         <span>{track.params.grid.snap ? `${S.snap} ${track.params.grid.step} m` : S.snapOff}</span>
-        <span className="hint">{hint}</span>
+        <span className={ghost?.errs.length ? 'hint warn' : 'hint'}>{hint}</span>
       </div>
     </div>
   );

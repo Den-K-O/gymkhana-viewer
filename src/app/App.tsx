@@ -5,9 +5,11 @@ import { IssuesPanel } from '../editor/panels/IssuesPanel';
 import { MODE_READY, ModeTabs } from '../editor/panels/ModeTabs';
 import { ParamsPanel } from '../editor/panels/ParamsPanel';
 import { SelectionPanel } from '../editor/panels/SelectionPanel';
+import { TurnPanel } from '../editor/panels/TurnPanel';
 import { buildPath } from '../geometry/route';
 import { FIGURES } from '../model/fixtures/figures';
 import { deleteCone, removeFinish, setParams } from '../model/ops';
+import { deleteTurns, flipTurn, toggleCentre } from '../model/routeOps';
 import { restoreTrack, startAutosave } from './persist';
 import { useEditor, type Mode } from './store';
 import { S } from './strings';
@@ -29,16 +31,35 @@ function onKey(e: KeyboardEvent) {
     st.redo();
   } else if (mod) {
     return;
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && st.mode === 'route') {
+    e.preventDefault();
+    const sel = st.selection;
+    if (sel?.kind === 'turn') {
+      const lo = Math.min(sel.index, sel.end ?? sel.index);
+      const hi = Math.max(sel.index, sel.end ?? sel.index);
+      st.apply((t) => deleteTurns(t, lo, hi));
+      st.select(null);
+    } else {
+      // Remove the turn just before the insertion point (the last one when appending).
+      const i = (st.insertAt ?? st.track.route.turns.length) - 1;
+      if (i < 0) return;
+      st.apply((t) => deleteTurns(t, i));
+      if (st.insertAt !== null) st.setInsertAt(i);
+    }
   } else if ((e.key === 'Delete' || e.key === 'Backspace') && st.mode === 'layout' && st.selection) {
     e.preventDefault();
     const sel = st.selection;
     if (sel.kind === 'cone') st.apply((t) => deleteCone(t, sel.id));
-    else if (sel.key === 'finish') st.apply(removeFinish);
+    else if (sel.kind === 'gate' && sel.key === 'finish') st.apply(removeFinish);
     else return;
     st.select(null);
+  } else if (st.mode === 'route' && st.selection?.kind === 'turn' && (key === 'c' || key === 'x')) {
+    const i = st.selection.index;
+    st.apply((t) => (key === 'c' ? toggleCentre(t, i) : flipTurn(t, i)));
   } else if (e.key === 'Escape') {
     st.select(null);
     st.setTool('select');
+    st.setInsertAt(null);
   } else if (key === 'g') {
     st.apply((t) => setParams(t, { grid: { ...t.params.grid, snap: !t.params.grid.snap } }));
   } else if (e.key === '1' || e.key === '2' || e.key === '3') {
@@ -50,6 +71,7 @@ function onKey(e: KeyboardEvent) {
 export function App() {
   const track = useEditor((s) => s.track);
   const path = useMemo(() => buildPath(track), [track]);
+  const mode = useEditor((s) => s.mode);
   const hasRoute = track.route.turns.length > 0;
 
   useEffect(() => {
@@ -68,12 +90,12 @@ export function App() {
         <h1>{S.appTitle}</h1>
         <ModeTabs />
         <FilePanel />
-        <SelectionPanel />
+        {mode === 'route' ? <TurnPanel path={path} /> : <SelectionPanel />}
         <ParamsPanel />
         <IssuesPanel path={path} hasRoute={hasRoute} />
       </aside>
       <main className="stage">
-        <EditorCanvas path={path} showPath={hasRoute} />
+        <EditorCanvas path={path} showPath={hasRoute || mode === 'route'} />
       </main>
     </div>
   );
