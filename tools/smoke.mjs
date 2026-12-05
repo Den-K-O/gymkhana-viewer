@@ -187,6 +187,38 @@ const afterIns = await turnLabels();
 check('insert before turn 2', afterIns[1]?.startsWith('P3') && afterIns[2] === 'B L ×3', afterIns.join(', '));
 await page.keyboard.press('Escape');
 
+// ---- Preview mode (M4) ----
+await page.locator('select.examples').selectOption({ label: 'GP-8' });
+await page.keyboard.press('3');
+check('preview tab active', (await page.locator('.tabs button.on').innerText()) === 'Preview');
+check('HUD and bike shown', (await page.locator('.hud').count()) === 1 && (await page.locator('use.bike').count()) === 1);
+const hudTime = async () => Number((await page.locator('.hud b').first().innerText()).split('/')[0]);
+await page.keyboard.press('Space');
+await page.waitForTimeout(800);
+const t1 = await hudTime();
+check('Space plays: time advances', t1 > 0.3, `t=${t1}`);
+await page.keyboard.press('Space');
+const t2 = await hudTime();
+await page.waitForTimeout(300);
+check('Space pauses', (await hudTime()) === t2);
+await page.locator('.scrubber').fill('9');
+check('scrubber seeks', Math.abs((await hudTime()) - 9) < 0.05);
+check('bike frame leans in a turn', !(await page.locator('use.bike').getAttribute('href')).endsWith('bike-0'), await page.locator('use.bike').getAttribute('href'));
+await page.getByLabel('Speed colours').check();
+check('heatmap drawn', (await page.locator('.heatmap line').count()) > 100);
+await page.screenshot({ path: `${shots}/smoke-preview.png` });
+await page.getByLabel('Follow').check();
+await page.locator('.scrubber').fill('14');
+await page.waitForTimeout(100);
+const bb = await page.locator('use.bike').boundingBox();
+const vb = await svg.boundingBox();
+check('follow centres the bike', Math.abs(bb.x + bb.width / 2 - (vb.x + vb.width / 2)) < 40, `${bb.x + bb.width / 2} vs ${vb.x + vb.width / 2}`);
+await page.getByLabel('Follow').uncheck();
+await page.locator('.field', { hasText: 'Preset' }).locator('select').selectOption('elite');
+await page.waitForTimeout(100);
+const total = Number((await page.locator('.hud b').first().innerText()).split('/')[1].replace('s', ''));
+check('elite preset gives a shorter run', total < 36, `${total} s`);
+
 check('no page errors', errors.length === 0, errors.join(' | '));
 await browser.close();
 process.exit(failed ? 1 : 0);

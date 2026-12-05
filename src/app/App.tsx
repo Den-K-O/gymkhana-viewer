@@ -7,6 +7,11 @@ import { ParamsPanel } from '../editor/panels/ParamsPanel';
 import { SelectionPanel } from '../editor/panels/SelectionPanel';
 import { TurnPanel } from '../editor/panels/TurnPanel';
 import { buildPath } from '../geometry/route';
+import { Hud } from '../preview/Hud';
+import { PreviewLayer } from '../preview/PreviewLayer';
+import { PreviewPanel, togglePlay } from '../preview/PreviewPanel';
+import { usePlaybackLoop } from '../preview/usePlaybackLoop';
+import { simulate } from '../sim/speed';
 import { FIGURES } from '../model/fixtures/figures';
 import { deleteCone, removeFinish, setParams } from '../model/ops';
 import { deleteTurns, flipTurn, toggleCentre } from '../model/routeOps';
@@ -17,8 +22,16 @@ import { S } from './strings';
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
 
+/** Run time of the current simulation, for the Space shortcut. */
+const runTime = { current: 0 };
+
 function onKey(e: KeyboardEvent) {
   if (isTyping(e.target)) return;
+  if (e.code === 'Space' && useEditor.getState().mode === 'preview') {
+    e.preventDefault();
+    togglePlay(runTime.current);
+    return;
+  }
   const st = useEditor.getState();
   const mod = e.ctrlKey || e.metaKey;
   const key = e.key.toLowerCase();
@@ -73,6 +86,9 @@ export function App() {
   const path = useMemo(() => buildPath(track), [track]);
   const mode = useEditor((s) => s.mode);
   const hasRoute = track.route.turns.length > 0;
+  const sim = useMemo(() => (mode === 'preview' && hasRoute ? simulate(path, track.params.sim) : null), [mode, hasRoute, path, track.params.sim]);
+  runTime.current = sim?.time ?? 0;
+  usePlaybackLoop(sim?.time ?? 0, mode === 'preview');
 
   useEffect(() => {
     useEditor.getState().load(restoreTrack() ?? structuredClone(FIGURES.gp8!));
@@ -90,12 +106,19 @@ export function App() {
         <h1>{S.appTitle}</h1>
         <ModeTabs />
         <FilePanel />
-        {mode === 'route' ? <TurnPanel path={path} /> : <SelectionPanel />}
+        {mode === 'route' && <TurnPanel path={path} />}
+        {mode === 'layout' && <SelectionPanel />}
+        {mode === 'preview' && (hasRoute ? <PreviewPanel sim={sim} /> : <p className="muted">{S.noRoutePreview}</p>)}
         <ParamsPanel />
         <IssuesPanel path={path} hasRoute={hasRoute} />
       </aside>
       <main className="stage">
-        <EditorCanvas path={path} showPath={hasRoute || mode === 'route'} />
+        <EditorCanvas
+          path={path}
+          showPath={hasRoute || mode === 'route'}
+          overlay={sim ? (api) => <PreviewLayer path={path} sim={sim} onFollow={api.centreOn} /> : undefined}
+        />
+        {sim && <Hud path={path} sim={sim} />}
       </main>
     </div>
   );

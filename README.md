@@ -27,7 +27,10 @@ src/geometry/   pure path geometry: tangents, graze apex solver, validation, sam
 src/model/      track data model, defaults, base-figure fixtures
 src/editor/     SVG canvas (pan/zoom, hit-testing, drag), drawing layers, side panels
 src/app/        app shell, editor store (undo/redo), persistence, UI strings
-tools/          browser smoke test
+src/sim/        speed profile (lean, roll-rate, accel/brake limits)
+src/preview/    animation: sprite, playback, HUD, overlay
+src/assets/     generated sprite sheet (node tools/gen-sprites.ts)
+tools/          sprite generator, browser smoke test
 tests/          Vitest suites (SPEC §9)
 docs/           spec and reference material
 ```
@@ -40,7 +43,8 @@ docs/           spec and reference material
 | M1 geometry core + tests (G1–G21, F1, F1b, F2, F5, F6, repeats) | done |
 | M2 editor layout (place/move cones, gates, numeric input, undo, save/load) | done |
 | M3 route mode (live preview, side-by-click, laps, pivots) | done |
-| M4 sim + sprites + animation, M4b fluidity solver | next |
+| M4 sim + sprites + animation | done |
+| M4b fluidity solver | next |
 | M5 print / export | — |
 | M6 polish | — |
 
@@ -54,3 +58,7 @@ pass (Tab flips), click the same cone again for a lap, Alt+click or the Pivot to
 free pivot. Select turns in the list (Shift+click for a range to repeat) or Ctrl+click an
 arc; flip (X), change laps, graze/cone centre (C), drag the graze centre handle to pin
 it, insert before, delete. Only the GP-8 example ships with a route.
+
+Preview mode (3): animated run with lean-angle sprites, play/pause (Space), speed,
+scrubber, follow camera, trail, speed colours and a HUD. The speed profile respects
+lean angle, roll rate, acceleration and braking (Club / Elite rider presets).

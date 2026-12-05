@@ -14,7 +14,7 @@
  *    graze turn's centre handle to pin it, double-click it to return to auto
  * Both: middle button or Space + drag → pan; wheel → zoom at the cursor.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useEditor } from '../app/store';
 import { S } from '../app/strings';
 import { gateFrame } from '../geometry/gate';
@@ -42,6 +42,7 @@ import {
 } from './layers';
 import { ghostSegs, newErrors, routeCandidate, type Candidate } from './routeHover';
 import { useView, type View } from './useView';
+import { BikeDefs } from '../preview/Bike';
 
 type Drag =
   | { kind: 'cone'; id: string; offset: Vec }
@@ -61,7 +62,12 @@ const REACH_M = 3;
 const candKey = (c: Candidate | null) => (c ? `${JSON.stringify(c.at)}|${c.dir}|${c.index}|${c.anchor.x},${c.anchor.y}|${c.lap}` : '');
 const anchorKey = (c: Candidate | null) => (c ? `${JSON.stringify(c.at)}|${c.newPivot ? `${c.anchor.x},${c.anchor.y}` : ''}` : '');
 
-export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean }) {
+export interface CanvasApi {
+  /** Centre the view on a world point (camera follow). */
+  centreOn: (p: Vec) => void;
+}
+
+export function EditorCanvas({ path, showPath, overlay }: { path: Path; showPath: boolean; overlay?: (api: CanvasApi) => ReactNode }) {
   const track = useEditor((s) => s.track);
   const selection = useEditor((s) => s.selection);
   const mode = useEditor((s) => s.mode);
@@ -79,6 +85,7 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
   const [cursor, setCursor] = useState<Vec | null>(null);
   const [cand, setCand] = useState<Candidate | null>(null);
 
+  const centreOn = useCallback((p: Vec) => setView((v) => (v.cx === p.x && v.cy === p.y ? v : { ...v, cx: p.x, cy: p.y })), [setView]);
   const px = 1 / view.zoom;
   const selectedGate = selection?.kind === 'gate' ? selection.key : undefined;
   const layout = mode === 'layout';
@@ -376,7 +383,7 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
   }, [selTurn, track]);
 
   return (
-    <div className="canvas-wrap">
+    <div className={`canvas-wrap mode-${mode}`}>
       <svg
         ref={ref}
         className="viewport"
@@ -392,6 +399,7 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
         }}
         onDoubleClick={onDoubleClick}
       >
+        <BikeDefs />
         <g transform="scale(1,-1)">
           <Grid view={view} w={size.w} h={size.h} />
           <GateShape gate={track.start} gateKey="start" selected={selectedGate === 'start'} hovered={hover?.kind === 'gate' && hover.key === 'start'} />
@@ -404,6 +412,7 @@ export function EditorCanvas({ path, showPath }: { path: Path; showPath: boolean
               <Arrows path={committed} px={px} />
             </g>
           )}
+          {overlay?.({ centreOn })}
           {route && selTurn && <TurnHighlight path={path} srcFrom={selTurn.index} srcTo={selTurn.end ?? selTurn.index} />}
           {route && cand && candPath && ghost && (
             <Ghost path={candPath} main={ghost.main} out={ghost.out} invalid={ghost.errs.length > 0} anchor={cand.anchor} newPivot={cand.newPivot} px={px} />

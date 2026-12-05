@@ -603,3 +603,66 @@ body,
 .statusbar .hint.warn {
   color: #c92a2a;
 }
+
+/* ---- M4 preview ---- */
+.mode-preview .committed .route {
+  stroke-opacity: 0.25;
+}
+
+.mode-preview .committed .arrows {
+  display: none;
+}
+
+.trail {
+  fill: none;
+  stroke: var(--route);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.heatmap line {
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.bike path {
+  vector-effect: none;
+}
+
+.hud {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 14px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.hud div {
+  display: contents;
+}
+
+.hud span {
+  color: #868e96;
+}
+
+.scrubber {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.row.wrap {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.panel button.play {
+  min-width: 84px;
+}

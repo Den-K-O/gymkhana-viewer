@@ -587,6 +587,32 @@ interface SimParams {
 - The script outputs `public/sprites/bike.svg` (a symbol sheet) and a PNG atlas.
   Hand-drawn art can replace them later under the same frame contract: same count,
   same angles, same anchor.
+- **As built (M4):**
+  - `node tools/gen-sprites.ts` writes `src/assets/sprites/bike.svg` (imported raw
+    and inlined into the canvas `<defs>`, so it also works in exports). Frames are
+    `<g id="bike-R50">` … `bike-0` … `bike-L50`; units are metres, x forward, y to
+    the rider's left, origin mid-wheelbase on the ground. No PNG atlas: the SVG
+    frames are enough for the canvas and for print.
+  - Tyres are projected as leaned discs (their outline widens); other layers are
+    shifted by h·sin θ and narrowed by cos θ. The rider hangs off (hips, torso,
+    head to the inside), the inside knee comes out, and the bars turn into the lean.
+  - Posture variants (counter-lean) are not drawn yet.
+
+### 6.4 As built (M4)
+- `src/sim/speed.ts`: κ is box-filtered over `minTransition` (exact, via the
+  integral of κ), then the limits and the two passes run on a 5 cm grid. A final loop
+  lowers the local cap wherever the full lean rate (including the 2·v·a·κ term from
+  speed changes on a curve) still exceeds `leanRate`, so S7 holds exactly.
+- Lean is the steady-state θ = atan(v²κ/g), + = left.
+- Preview mode (3): play/pause (Space), 0.25–4× speed, scrubber, camera follow, trail
+  (solid ridden part), speed colours (heatmap), HUD (time, km/h, lean, turn n/N).
+  Rider-model fields (preset Club/Elite or custom values) are stored in the track
+  and are undoable.
+- S5 first report (GP-8, f = 0): Club 39.2 s (R 1.5) / 40.2 s (R 2); Elite 33.1 s /
+  34.3 s, against the 25.27 s best time (+31 % for Elite). Expected: on the f = 0 path
+  every line↔arc transition caps speed by the roll-rate limit. M4b's fluid line
+  should close much of the gap; recalibrate then.
+- S6 waits for M4b (it needs the fluid path).
 
 ---
 
