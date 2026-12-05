@@ -76,3 +76,21 @@ describe('candidate ghost', () => {
     expect(newErrors(cur, cur)).toEqual([]);
   });
 });
+
+describe('route fade', () => {
+  it('the focus turn and its neighbour are solid; older turns fade to a floor', async () => {
+    const { fadeBySeg, segTurns } = await import('../../src/editor/layers');
+    const { buildPath } = await import('../../src/geometry/route');
+    const { FIGURES } = await import('../../src/model/fixtures/figures');
+    const p = buildPath(structuredClone(FIGURES.gp8!));
+    const last = p.turns.length - 1;
+    const o = fadeBySeg(p, last);
+    const k = segTurns(p);
+    p.segs.forEach((_, i) => {
+      if (k[i]! >= last - 1) expect(o[i]).toBe(1);
+      else expect(o[i]!).toBeLessThan(1);
+      expect(o[i]!).toBeGreaterThanOrEqual(0.15);
+    });
+    expect(o[0]).toBe(0.15); // the start line, 10 turns back
+  });
+});

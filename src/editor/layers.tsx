@@ -159,11 +159,47 @@ function GateLabel({ gate, text, px }: { gate: Gate; text: string; px: number })
   );
 }
 
-export function PathShape({ path }: { path: Path }) {
+/** Turn of each segment: an arc's own turn; a line belongs to the turn it leads into (the final line to the last turn). */
+export function segTurns(path: Path): number[] {
+  const out = new Array<number>(path.segs.length);
+  let next = Math.max(0, path.turns.length - 1);
+  for (let i = path.segs.length - 1; i >= 0; i--) {
+    const seg = path.segs[i]!;
+    if (seg.kind === 'arc') next = seg.turn;
+    out[i] = next;
+  }
+  return out;
+}
+
+/**
+ * Route-mode fade (per segment): the focus turn and the one next to it are solid, each
+ * turn further away is lighter, down to a floor so the whole route stays visible.
+ */
+export function fadeBySeg(path: Path, focus: number): number[] {
+  return segTurns(path).map((k) => {
+    const age = Math.abs(k - focus);
+    return age <= 1 ? 1 : Math.max(0.15, 1 - 0.2 * (age - 1));
+  });
+}
+
+export function PathShape({ path, opacity }: { path: Path; opacity?: number[] }) {
   const invalid = path.segs.filter((s) => s.kind === 'line' && !s.valid);
+  // Runs of segments with equal opacity, one <path> each.
+  const runs: { from: number; to: number; o: number }[] = [];
+  if (opacity)
+    path.segs.forEach((_, i) => {
+      const o = opacity[i] ?? 1;
+      const last = runs[runs.length - 1];
+      if (last && last.o === o) last.to = i + 1;
+      else runs.push({ from: i, to: i + 1, o });
+    });
   return (
     <g className="path">
-      <path className="route" d={segsToD(path.segs)} />
+      {opacity ? (
+        runs.map((r) => <path key={r.from} className="route" style={r.o < 1 ? { opacity: r.o } : undefined} d={segsToD(path.segs.slice(r.from, r.to))} />)
+      ) : (
+        <path className="route" d={segsToD(path.segs)} />
+      )}
       {invalid.map((s, i) => (
         <path key={i} className="route invalid" d={segsToD([s])} />
       ))}
@@ -191,20 +227,21 @@ export function ScaleBar({ view, w, h }: { view: View; w: number; h: number }) {
 }
 
 /** Direction chevrons every `every` metres along the path, sized in screen pixels. */
-export function Arrows({ path, px, every = 3 }: { path: Path; px: number; every?: number }) {
+export function Arrows({ path, px, every = 3, opacity }: { path: Path; px: number; every?: number; opacity?: number[] }) {
   if (path.length < every) return null;
   const off = segOffsets(path);
   const out: React.ReactNode[] = [];
   const a = 5 * px;
   for (let s = every / 2; s < path.length; s += every) {
-    const { p, heading } = sampleAt(path, s, off);
+    const { p, heading, seg } = sampleAt(path, s, off);
+    const o = opacity?.[seg] ?? 1;
     const c = Math.cos(heading);
     const n = Math.sin(heading);
     // chevron: two strokes meeting at the tip
     const tip = { x: p.x + c * a, y: p.y + n * a };
     const l = { x: p.x - c * a - n * a, y: p.y - n * a + c * a };
     const r = { x: p.x - c * a + n * a, y: p.y - n * a - c * a };
-    out.push(<polyline key={s} points={`${l.x},${l.y} ${tip.x},${tip.y} ${r.x},${r.y}`} />);
+    out.push(<polyline key={s} style={o < 1 ? { opacity: o } : undefined} points={`${l.x},${l.y} ${tip.x},${tip.y} ${r.x},${r.y}`} />);
   }
   return <g className="arrows">{out}</g>;
 }

@@ -38,6 +38,7 @@ import {
   RotateHandle,
   ScaleBar,
   TurnHighlight,
+  fadeBySeg,
   trackBounds,
 } from './layers';
 import { ghostSegs, newErrors, routeCandidate, type Candidate } from './routeHover';
@@ -383,6 +384,17 @@ export function EditorCanvas({
 
   // While previewing an appended turn, the current "finish from here" line is replaced by the ghost's.
   const committed = route && cand && insertAt === null && path.segs.at(-1)?.kind === 'line' ? { ...path, segs: path.segs.slice(0, -1) } : path;
+  // Route mode: fade the route away from where turns are being added (the end, or the
+  // insertion point), so the recent turns stand out.
+  const fade = useMemo(() => {
+    if (!route || committed.turns.length < 3) return undefined;
+    const focusSrc = (insertAt ?? track.route.turns.length) - 1;
+    let focus = 0;
+    committed.turns.forEach((t, k) => {
+      if (t.src <= focusSrc) focus = k;
+    });
+    return fadeBySeg(committed, focus);
+  }, [route, committed, insertAt, track.route.turns.length]);
   const selPivots = useMemo(() => {
     if (!selTurn) return undefined;
     const ids = new Set<string>();
@@ -424,8 +436,8 @@ export function EditorCanvas({
           )}
           {showPath && (
             <g className={cand ? 'committed dim' : 'committed'}>
-              <PathShape path={committed} />
-              <Arrows path={committed} px={px} />
+              <PathShape path={committed} opacity={fade} />
+              <Arrows path={committed} px={px} opacity={fade} />
             </g>
           )}
           {overlay?.({ centreOn })}
