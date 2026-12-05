@@ -197,6 +197,7 @@ function resolveGraze(turns: ResolvedTurn[], R: number, c: number, start: Vec, f
   // Seed: at radius c the centres sit on the anchors, so the apex directions are exact.
   apexAngles(theta, c).forEach((a, i) => (theta[idx[i]!] = a));
   refBase = chainAt(theta, c).base;
+  const seedBase = refBase;
 
   // Turn k's residual depends only on the centres of turns k−1, k, k+1, so the Jacobian is
   // tridiagonal (cyclic when closed). Columns ≥ 3 turns apart are perturbed together, which
@@ -281,8 +282,28 @@ function resolveGraze(turns: ResolvedTurn[], R: number, c: number, start: Vec, f
     }
   }
 
-  // A negative tracked sweep means the line no longer bends round that cone.
-  if (ok && refBase && idx.some((k) => refBase![k]! < -SWEEP_EPS)) ok = false;
+  // A negative tracked sweep means the line no longer bends round that cone. Only those
+  // turns fall back to cone-centred; the others are solved again without them. (Typical
+  // case: the last turn loops back to a finish behind, its apex is on the far side, and
+  // the turn before it no longer needs to bend.)
+  const negative = ok && refBase ? idx.filter((k) => refBase![k]! < -SWEEP_EPS) : [];
+  if (!ok || negative.length) {
+    // Retry with fewer graze turns. First the loops longer than half a turn: touching the
+    // cone at the middle of a U-turn (e.g. the last cone before a finish behind) pulls the
+    // circle back onto the previous turn. Then the turns that no longer bend.
+    const loops = idx.filter((k) => seedBase[k]! > Math.PI);
+    const drop = loops.length && loops.length < idx.length ? loops : negative.length && negative.length < idx.length ? negative : [];
+    if (drop.length) {
+      for (const k of drop) {
+        turns[k]!.mode = 'cone';
+        const why = loops.length ? 'a loop this long cannot graze here' : 'the graze line does not bend round this cone';
+        issues.push({ code: 'GRAZE_FALLBACK', severity: 'warn', turn: k, message: `Turn ${k + 1}: ${why}; using the cone as centre.` });
+      }
+      resolveGraze(turns, R, c, start, finish, closed, issues);
+      return;
+    }
+    ok = false;
+  }
   if (!ok) {
     idx.forEach((k) => {
       turns[k]!.mode = 'cone';

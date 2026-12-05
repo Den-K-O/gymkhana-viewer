@@ -1,6 +1,6 @@
 /** SPEC §9.2: reference course fixtures. */
 import { describe, expect, it } from 'vitest';
-import { FIGURES } from '../../src/model/fixtures/figures';
+import { FIGURES, parseRoute } from '../../src/model/fixtures/figures';
 import { buildPath } from '../../src/geometry/route';
 import { finishTerminal, startTerminal } from '../../src/geometry/gate';
 import type { ArcSeg, Path } from '../../src/geometry/types';
@@ -137,5 +137,22 @@ describe('repeat blocks', () => {
       },
     };
     close(buildPath(compact).length, buildPath(gp8).length, 1e-9);
+  });
+});
+
+describe('graze slalom with the finish behind (Shiso)', () => {
+  it('slalom cones graze on alternating sides; only the U-turn back falls back', () => {
+    const t = structuredClone(FIGURES.shiso!);
+    t.route.turns = parseRoute('A L, B R, C L, D R');
+    const p = buildPath(t);
+    const [a, b, c, d] = p.turns;
+    for (const [turn, side] of [[a, -1], [b, 1], [c, -1]] as const) {
+      expect(turn!.mode).toBe('graze');
+      expect(Math.sign(turn!.centre.x)).toBe(side); // centre on the inside, alternating
+      expect(Math.abs(turn!.centre.x)).toBeGreaterThan(1.3);
+    }
+    expect(d!.mode).toBe('cone');
+    expect(p.issues.filter((i) => i.code === 'GRAZE_FALLBACK').map((i) => i.turn)).toEqual([3]);
+    expect(p.issues.some((i) => i.code === 'NO_TANGENT')).toBe(false);
   });
 });
