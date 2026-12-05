@@ -175,11 +175,11 @@ const maxAbs = (a: number[]) => a.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
  * Newton's method with a finite-difference Jacobian and a backtracking line search, with
  * continuation of the radius from c (≡ cone mode, exact seed) up to R in adaptive steps.
  */
-function resolveGraze(turns: ResolvedTurn[], R: number, c: number, start: Vec, finish: Vec, closed: boolean, issues: Issue[]): void {
-  const free = turns.map((t) => t.mode === 'graze' && t.pinned === undefined);
+function resolveGraze(turns: ResolvedTurn[], R: number, c: number, start: Vec, finish: Vec, closed: boolean, issues: Issue[], held = new Map<number, number>()): void {
+  const free = turns.map((t, k) => t.mode === 'graze' && t.pinned === undefined && !held.has(k));
   if (!turns.some((t) => t.mode === 'graze')) return;
   const idx = free.flatMap((f, k) => (f ? [k] : []));
-  const theta = turns.map((t) => t.pinned ?? 0);
+  const theta = turns.map((t, k) => t.pinned ?? held.get(k) ?? 0);
 
   const centresAt = (th: number[], off: number) =>
     turns.map((t, k) => (t.mode === 'graze' ? add(t.anchor, scale(fromAngle(th[k]!), off)) : t.anchor));
@@ -299,7 +299,7 @@ function resolveGraze(turns: ResolvedTurn[], R: number, c: number, start: Vec, f
         const why = loops.length ? 'a loop this long cannot graze here' : 'the graze line does not bend round this cone';
         issues.push({ code: 'GRAZE_FALLBACK', severity: 'warn', turn: k, message: `Turn ${k + 1}: ${why}; using the cone as centre.` });
       }
-      resolveGraze(turns, R, c, start, finish, closed, issues);
+      resolveGraze(turns, R, c, start, finish, closed, issues, held);
       return;
     }
     ok = false;
@@ -318,6 +318,105 @@ function resolveGraze(turns: ResolvedTurn[], R: number, c: number, start: Vec, f
       t.touch = sub(t.anchor, scale(u, c));
     }
   });
+}
+
+/** Every tangent exists and every turn bends its own way (base sweep > 0). */
+function chainValid(ch: Chain): boolean {
+  return ch.tangents.every((t) => t.valid) && ch.base.every((b) => b > 1e-6);
+}
+
+function segDist(p: Vec, a: Vec, b: Vec): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const L2 = dx * dx + dy * dy;
+  const u = L2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2)) : 0;
+  return Math.hypot(p.x - a.x - u * dx, p.y - a.y - u * dy);
+}
+
+/**
+ * Turns that wanted graze but fell back to cone-centred (typically a U-turn, where the
+ * apex rule fails): graze them anyway at the direction that gives the shortest valid line
+ * (tangents exist, every turn still bends, other cones stay ≥ c away), then re-solve the
+ * other graze turns with that one held. Kept only if nothing gets worse.
+ */
+function graftGraze(turns: ResolvedTurn[], want: boolean[], cones: Vec[], R: number, c: number, start: Vec, finish: Vec, closed: boolean, issues: Issue[]): void {
+  const off = R - c;
+  const held = new Map<number, number>();
+  const n = turns.length;
+  const bestAngle = (k: number): number | null => {
+    const t = turns[k]!;
+    const centres = turns.map((q) => q.centre);
+    const others = cones.filter((p) => Math.hypot(p.x - t.anchor.x, p.y - t.anchor.y) > 1e-9);
+    /** Other cones closer than c to the turn's arc or its two lines. */
+    const conflicts = (ch: Chain): number[] => {
+      const tin = ch.tangents[k]!;
+      const tout = closed ? ch.tangents[(k + 1) % n]! : ch.tangents[k + 1]!;
+      const sweep = t.extraLaps > 0 ? TAU : Math.max(0, ch.base[k]!);
+      return others.flatMap((p, j) => {
+        if (segDist(p, tin.from, tin.to) < c - 1e-6 || segDist(p, tout.from, tout.to) < c - 1e-6) return [j];
+        for (let q = 0; q <= 48; q++) {
+          const a = ch.phiIn[k]! + (t.s * sweep * q) / 48;
+          if (Math.hypot(centres[k]!.x + R * Math.cos(a) - p.x, centres[k]!.y + R * Math.sin(a) - p.y) < c - 1e-6) return [j];
+        }
+        return [];
+      });
+    };
+    // Conflicts the fallback line already has (e.g. a return line through the slalom) are
+    // allowed; a graze direction must not add new ones.
+    const baseline = new Set(conflicts(computeChain(turns, centres, R, start, finish, closed)));
+    let best: { th: number; len: number } | null = null;
+    const STEPS = 180;
+    for (let i = 0; i < STEPS; i++) {
+      const th = (TAU * i) / STEPS;
+      centres[k] = add(t.anchor, scale(fromAngle(th), off));
+      const ch = computeChain(turns, centres, R, start, finish, closed);
+      if (!chainValid(ch)) continue;
+      let len = 0;
+      ch.tangents.forEach((q) => (len += q.length));
+      ch.base.forEach((b, j) => (len += R * (b + TAU * turns[j]!.extraLaps)));
+      if (best && len >= best.len) continue;
+      if (conflicts(ch).every((j) => baseline.has(j))) best = { th, len };
+    }
+    centres[k] = t.centre;
+    return best ? best.th : null;
+  };
+  const grazeCount = () => turns.filter((t) => t.mode === 'graze').length;
+
+  for (let round = 0; round < 2; round++) {
+    const fallen = turns.flatMap((t, k) => (want[k] && t.mode === 'cone' && !held.has(k) ? [k] : []));
+    if (!fallen.length) return;
+    let changed = false;
+    for (const k of fallen) {
+      const th = bestAngle(k);
+      if (th === null) continue;
+      // Graze it at that direction; the other turns keep their centres.
+      const t = turns[k]!;
+      const u = fromAngle(th);
+      t.mode = 'graze';
+      t.centre = add(t.anchor, scale(u, off));
+      t.touch = sub(t.anchor, scale(u, c));
+      held.set(k, th);
+      changed = true;
+      const i = issues.findIndex((q) => q.code === 'GRAZE_FALLBACK' && q.turn === k);
+      if (i >= 0) issues.splice(i, 1);
+    }
+    if (!changed) return;
+    // Re-solve the other graze turns around the held ones; keep it only if no turn is lost.
+    const snapshot = turns.map((t) => ({ mode: t.mode, centre: t.centre, touch: t.touch }));
+    const before = grazeCount();
+    const scratch: Issue[] = [];
+    turns.forEach((t, k) => {
+      if (want[k] && !held.has(k)) t.mode = 'graze';
+    });
+    resolveGraze(turns, R, c, start, finish, closed, scratch, held);
+    const ch = computeChain(turns, turns.map((t) => t.centre), R, start, finish, closed);
+    if (grazeCount() < before || !chainValid(ch)) turns.forEach((t, k) => Object.assign(t, snapshot[k]));
+    else {
+      const kept = issues.filter((i) => i.code !== 'GRAZE_FALLBACK');
+      issues.length = 0;
+      issues.push(...kept, ...scratch.filter((i) => i.code === 'GRAZE_FALLBACK'));
+    }
+  }
 }
 
 export function buildPath(track: Track, opts: BuildOptions = {}): Path {
@@ -346,7 +445,9 @@ export function buildPath(track: Track, opts: BuildOptions = {}): Path {
       segs.push({ kind: 'line', a: start, b: finish, dir: norm(d), len, valid: true });
     }
   } else {
+    const want = turns.map((t) => t.mode === 'graze' && t.pinned === undefined);
     resolveGraze(turns, R, c, start, finish, closed, issues);
+    graftGraze(turns, want, track.cones, R, c, start, finish, closed, issues);
     const centres = turns.map((t) => t.centre);
     const ch = computeChain(turns, centres, R, start, finish, closed);
     const n = turns.length;

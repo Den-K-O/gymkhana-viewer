@@ -141,7 +141,7 @@ describe('repeat blocks', () => {
 });
 
 describe('graze slalom with the finish behind (Shiso)', () => {
-  it('slalom cones graze on alternating sides; only the U-turn back falls back', () => {
+  it('slalom cones graze on alternating sides and the U-turn back grazes too', () => {
     const t = structuredClone(FIGURES.shiso!);
     t.route.turns = parseRoute('A L, B R, C L, D R');
     const p = buildPath(t);
@@ -151,8 +151,10 @@ describe('graze slalom with the finish behind (Shiso)', () => {
       expect(Math.sign(turn!.centre.x)).toBe(side); // centre on the inside, alternating
       expect(Math.abs(turn!.centre.x)).toBeGreaterThan(1.3);
     }
-    expect(d!.mode).toBe('cone');
-    expect(p.issues.filter((i) => i.code === 'GRAZE_FALLBACK').map((i) => i.turn)).toEqual([3]);
-    expect(p.issues.some((i) => i.code === 'NO_TANGENT')).toBe(false);
+    // The apex rule fails for the U-turn; it grazes at the shortest valid direction.
+    expect(d!.mode).toBe('graze');
+    expect(p.issues.filter((i) => i.severity !== 'info').map((i) => i.code)).toEqual([]);
+    const cone = buildPath({ ...t, params: { ...t.params, defaultCentre: 'cone' } });
+    expect(p.length).toBeLessThan(cone.length);
   });
 });
