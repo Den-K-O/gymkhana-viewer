@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // F5: start the Vite dev server, then open the app in Chromium with the debugger
+      // attached (breakpoints in src/*.ts work). Closing the browser stops the server.
+      "name": "Gymkhana (dev)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "vite dev",
+      "postDebugTask": "stop vite",
+      // Snap Chromium cannot write hidden folders in $HOME, so keep the profile here.
+      "runtimeExecutable": "/snap/bin/chromium",
+      "userDataDir": "${workspaceFolder}/.vscode/chrome-profile"
+    }
+  ]
+}

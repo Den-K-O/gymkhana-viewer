@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Vite dev server with the Node version from .nvmrc (via nvm), on a fixed port.
+      "label": "vite dev",
+      "type": "shell",
+      "command": "bash",
+      "args": ["-lc", "source \"$HOME/.nvm/nvm.sh\" && nvm use >/dev/null && npm run dev -- --port 5173 --strictPort"],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^__never_matches__$" },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "VITE v",
+          "endsPattern": "Local:\\s+http"
+        }
+      },
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    },
+    {
+      // Stops the dev server when the debug session ends (postDebugTask).
+      "label": "stop vite",
+      "type": "shell",
+      "command": "echo ${input:terminateVite}",
+      "presentation": { "reveal": "never" },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "terminateVite",
+      "type": "command",
+      "command": "workbench.action.tasks.terminate",
+      "args": "vite dev"
+    }
+  ]
+}
