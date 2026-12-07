@@ -14,6 +14,12 @@ export const SHEET_H = CELL * ROWS;
 export const FRAMES = [0, 10, 20, 30, 40, 50];
 /** Bike length in px: leaves room in the cell for a rider hanging off at 50°. */
 export const BODY_PX = 360;
+/**
+ * Cell height of the template given to the image model. The Gemini app offers 4:3 but not
+ * 3:2, so the template is 4:3 (3 × 2 cells of CELL × TEMPLATE_CELL_H), matching its output.
+ * The importer splits any image by proportion, so this only affects the template.
+ */
+export const TEMPLATE_CELL_H = 576;
 /** Background the image model is asked to paint, keyed out by the importer. */
 export const KEY = '#ff00ff';
 /** Length of the generated vector bike used for the template silhouettes. */

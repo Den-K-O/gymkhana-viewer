@@ -4,14 +4,14 @@ The Preview bike can be any PNG sprite sheet. This folder has what you need to g
 
 | File | What it is |
 |---|---|
-| `template.png` | The layout to give the model: six panels on flat magenta, with guides and grey pose silhouettes. |
+| `template.png` | The layout to give the model (4:3, 1536 × 1152): six panels on flat magenta, with guides and grey pose silhouettes. |
 | `guides.png` | The same guides on transparency, to lay over a finished sheet in GIMP. |
 | `raw/` | Put the model's images here (suggested; any path works). |
 | `out/` | The importer's review images (not committed). |
 
 ## The workflow
 
-1. **Generate.** In Gemini (app or AI Studio), attach `template.png`, paste the [master prompt](#master-prompt) with a [bike](#bikes) filled in, and set the aspect ratio to **3:2**. Generate a few and keep the best. If a detail is off, fix it with a [follow-up prompt](#follow-up-prompts).
+1. **Generate.** In Gemini (app or AI Studio), attach `template.png`, paste the [master prompt](#master-prompt) with a [bike](#bikes) filled in, and set the aspect ratio to **4:3**, the template's shape (the Gemini app has no 3:2). Generate a few and keep the best. If a detail is off, fix it with a [follow-up prompt](#follow-up-prompts).
 2. **Save** the image as `sprites/raw/<id>.png`, for example `sprites/raw/supermoto.png`.
 3. **Import:**
    ```sh

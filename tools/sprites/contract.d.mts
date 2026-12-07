@@ -8,3 +8,4 @@ export const BODY_PX: number;
 export const KEY: string;
 export const SILHOUETTE_LENGTH_M: number;
 export const TYRE_R_M: number;
+export const TEMPLATE_CELL_H: number;
