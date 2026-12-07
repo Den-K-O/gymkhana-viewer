@@ -5,7 +5,9 @@ import type { Path } from '../geometry/types';
 import type { Vec } from '../geometry/vec';
 import type { SimResult } from '../sim/speed';
 import { stateAt } from '../sim/speed';
+import { fadeBySeg } from '../editor/layers';
 import { segsToD } from '../editor/svgPath';
+import { slicePath } from '../geometry/slice';
 import { Bike } from './Bike';
 import { usePlayback } from './playback';
 
@@ -22,7 +24,6 @@ export function PreviewLayer({ path, sim, onFollow }: { path: Path; sim: SimResu
   const trail = usePlayback((s) => s.trail);
   const heatmap = usePlayback((s) => s.heatmap);
   const offsets = useMemo(() => segOffsets(path), [path]);
-  const d = useMemo(() => segsToD(path.segs), [path]);
 
   const st = stateAt(sim, time);
   const smp = sampleAt(path, st.s, offsets);
@@ -50,8 +51,34 @@ export function PreviewLayer({ path, sim, onFollow }: { path: Path; sim: SimResu
   return (
     <g className="preview-layer">
       {heat}
-      {trail && !heatmap && <path className="trail" d={d} pathLength={Math.max(path.length, 1e-6)} strokeDasharray={`${st.s} ${path.length + 1}`} />}
+      {trail && !heatmap && <Trail path={path} s={st.s} offsets={offsets} />}
       <Bike x={smp.p.x} y={smp.p.y} heading={smp.heading} lean={st.lean} />
+    </g>
+  );
+}
+
+/**
+ * The ridden part of the path, cut exactly at the bike. Earlier turns fade (as in route
+ * mode), so laps ridden over and over do not turn into one solid figure.
+ */
+function Trail({ path, s, offsets }: { path: Path; s: number; offsets: number[] }) {
+  const segs = slicePath(path, 0, s, offsets);
+  if (!segs.length) return null;
+  let current = 0;
+  for (const sg of segs) if (sg.kind === 'arc') current = sg.turn;
+  const ridden: Path = { ...path, segs, turns: path.turns.slice(0, current + 1) };
+  const op = fadeBySeg(ridden, current);
+  const runs: { from: number; to: number; o: number }[] = [];
+  op.forEach((o, i) => {
+    const last = runs[runs.length - 1];
+    if (last && last.o === o) last.to = i + 1;
+    else runs.push({ from: i, to: i + 1, o });
+  });
+  return (
+    <g className="trail">
+      {runs.map((r) => (
+        <path key={r.from} d={segsToD(segs.slice(r.from, r.to))} style={r.o < 1 ? { opacity: r.o } : undefined} />
+      ))}
     </g>
   );
 }

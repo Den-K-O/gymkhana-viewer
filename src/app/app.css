@@ -619,11 +619,12 @@ body,
   display: none;
 }
 
-.trail {
+.trail path {
   fill: none;
   stroke: var(--route);
-  stroke-width: 3;
+  stroke-width: 3.5;
   stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .heatmap line {
