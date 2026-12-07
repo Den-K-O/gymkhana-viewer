@@ -3,10 +3,12 @@
   "tasks": [
     {
       // Vite dev server with the Node version from .nvmrc (via nvm), on a fixed port.
+      // `exec` replaces the shell with Vite itself, so stopping the task stops the server
+      // (through `npm run` the server outlived the task and blocked the next F5).
       "label": "vite dev",
       "type": "shell",
       "command": "bash",
-      "args": ["-lc", "source \"$HOME/.nvm/nvm.sh\" && nvm use >/dev/null && npm run dev -- --port 5173 --strictPort"],
+      "args": ["-lc", "source \"$HOME/.nvm/nvm.sh\" && nvm use >/dev/null && exec ./node_modules/.bin/vite --port 5173 --strictPort"],
       "isBackground": true,
       "problemMatcher": {
         "owner": "vite",
