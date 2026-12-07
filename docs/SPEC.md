@@ -259,6 +259,17 @@ tangent directions, on the inside of the turn.
   that turn and add a `GRAZE_FALLBACK` issue.
 - A pinned `offsetAngle` overrides the apex rule for that turn. The user drags the
   centre handle around the cone, on a circle of radius R − c.
+- **Widening (as built):** each graze turn has a graze distance g ∈ [c, R] (cone to
+  arc; the centre is R − g from the cone, g = R is cone-centred), normally c.
+  - A pinned centre that breaks the line (missing tangents, or auto turns falling
+    back), e.g. pulled in line with the cones onto the next turn's circle, moves
+    towards its cone along the pinned direction. The smallest g that does as well as
+    g = R is found by bisection (4 steps), re-solving the other graze turns each time.
+    This runs in `buildPath`, so it follows the drag live.
+  - Auto turns that still fall back after the graft step try g at 25 %, 50 % and
+    75 % of the way from c to R before they go cone-centred.
+  - A widened turn gets a `GRAZE_WIDENED` info issue. The handle stays at R − c on
+    the pinned direction; a dot marks the actual centre.
 - The touch point P − c·u, where u is the unit vector cone→centre, must lie inside
   the ridden arc. Otherwise the tangents would cut past the cone. Raise
   `GRAZE_OFF_ARC`.
@@ -333,6 +344,7 @@ intersection (for the print crossings).
 - `R_BELOW_BIKE_MIN`: R < `bikeMinRadius`. Info only.
 - `GRAZE_FALLBACK`: apex iteration failed; the turn fell back to `cone` mode.
 - `GRAZE_OFF_ARC`: a pinned offset puts the touch point outside the ridden arc.
+- `GRAZE_WIDENED` (info): the turn grazes further than c from its cone so the line connects.
 
 ### 4.4 Lean
 Steady-state lean angle θ = atan(v² / (g·R)). With a constant R, lean only depends on

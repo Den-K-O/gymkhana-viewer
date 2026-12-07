@@ -158,7 +158,7 @@ Each cone turn has a centre, and the bike circles it at the turn radius R.
 
 The default for new turns is set by **Turn centre** in the Riding panel. Override it per turn in the turn editor, or with <kbd>C</kbd>.
 
-The app finds the graze centre automatically. If you want the contact point elsewhere, select a single graze turn and drag its **centre handle**. That pins the centre; **Auto centre** releases it. If a graze centre cannot be found, for example because the turns around it are too tight, that turn falls back to the cone as centre and the Issues list says so.
+The app finds the graze centre automatically. If you want the contact point elsewhere, select a single graze turn and drag its **centre handle**. That pins the centre; **Auto centre** releases it. Pinning the centre in line with the cones gives the shortest loop at the end of a row. If a pinned centre would break the line (its circle runs into the next turn's), the app moves it towards the cone along the direction you chose, just as far as needed: the turn then grazes wider than the cone clearance, a dot marks the actual centre, and the Issues list says by how much. If an automatic graze centre cannot be found, for example because the turns around it are too tight, the app first tries grazing wider, and only then falls back to the cone as centre.
 
 ## Riding settings
 

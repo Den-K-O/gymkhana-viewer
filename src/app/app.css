@@ -600,6 +600,12 @@ body,
   fill: #d0ebff;
 }
 
+/* The actual centre when the graze was widened (nearer the cone than the handle). */
+.centre-handle circle.actual {
+  fill: #1971c2;
+  stroke: none;
+}
+
 .issue-markers circle {
   fill: none;
   stroke: #c92a2a;

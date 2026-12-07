@@ -12,6 +12,7 @@ export type IssueCode =
   | 'OUT_OF_BOUNDS'
   | 'R_BELOW_BIKE_MIN'
   | 'GRAZE_FALLBACK'
+  | 'GRAZE_WIDENED'
   | 'GRAZE_OFF_ARC'
   | 'GRAZE_R_LT_C'
   | 'MISSING_REF'
@@ -48,6 +49,8 @@ export interface ResolvedTurn {
   centre: Vec;
   /** Graze contact point (cone turns in graze mode). */
   touch?: Vec;
+  /** Graze distance, cone to arc (graze mode): the cone clearance c, more where widened. */
+  graze?: number;
 }
 
 export interface LineSeg {

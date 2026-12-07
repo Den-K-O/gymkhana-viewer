@@ -27,6 +27,7 @@ import { hitPivot, hitTest, hitTurnArc, type Hit } from './hitTest';
 import {
   Arrows,
   CentreHandle,
+  handlePoint,
   Cones,
   GateShape,
   Ghost,
@@ -210,6 +211,7 @@ export function EditorCanvas({
       ? path.turns.find((t) => t.src === selTurn.index && t.mode === 'graze')
       : undefined;
   const handlePinned = !!(selTurn && track.route.turns[selTurn.index]?.offsetAngle !== undefined);
+  const handleAt = handleTurn && handlePoint(handleTurn, track.params.turnRadius, track.params.coneClearance);
 
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     ref.current?.setPointerCapture(e.pointerId);
@@ -223,7 +225,7 @@ export function EditorCanvas({
     const tol = PICK_PX * px;
 
     if (route) {
-      if (handleTurn && dist(handleTurn.centre, p) <= tol * 1.5) {
+      if (handleTurn && handleAt && dist(handleAt, p) <= tol * 1.5) {
         st.beginGesture();
         drag.current = { kind: 'handle', index: handleTurn.src, anchor: handleTurn.anchor };
         return;
@@ -356,7 +358,7 @@ export function EditorCanvas({
   const onDoubleClick = (e: React.MouseEvent<SVGSVGElement>) => {
     const p = toWorld(e.clientX, e.clientY);
     if (route) {
-      if (handleTurn && dist(handleTurn.centre, p) <= PICK_PX * px * 1.5)
+      if (handleTurn && handleAt && dist(handleAt, p) <= PICK_PX * px * 1.5)
         useEditor.getState().apply((t) => updateTurn(t, handleTurn.src, { offsetAngle: undefined }));
       return;
     }
@@ -466,7 +468,7 @@ export function EditorCanvas({
           />
           <Pivots track={track} px={px} selectedIds={selPivots} />
           {layout && selectedGate && getGate(track, selectedGate) && <RotateHandle gate={getGate(track, selectedGate)!} px={px} />}
-          {handleTurn && <CentreHandle turn={handleTurn} px={px} pinned={handlePinned} />}
+          {handleTurn && handleAt && <CentreHandle turn={handleTurn} px={px} pinned={handlePinned} at={handleAt} />}
         </g>
         <Labels track={track} px={px} />
         <ScaleBar view={view} w={size.w} h={size.h} />

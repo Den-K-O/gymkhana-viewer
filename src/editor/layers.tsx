@@ -1,7 +1,7 @@
 import { gateCones, gateToWorld } from '../geometry/gate';
 import { sampleAt, segOffsets } from '../geometry/sample';
 import type { ArcSeg, Path, ResolvedTurn } from '../geometry/types';
-import type { Vec } from '../geometry/vec';
+import { add, fromAngle, norm, scale, sub, type Vec } from '../geometry/vec';
 import type { GateKey } from '../model/ops';
 import type { Gate, Track } from '../model/types';
 import { rotateHandle } from './hitTest';
@@ -270,12 +270,24 @@ export function TurnHighlight({ path, srcFrom, srcTo }: { path: Path; srcFrom: n
 }
 
 /** The graze centre handle (+) of a turn, with a line from the cone. */
-export function CentreHandle({ turn, px, pinned }: { turn: ResolvedTurn; px: number; pinned: boolean }) {
-  const c = turn.centre;
+/**
+ * Where the graze handle is drawn and grabbed: R − c from the cone along the centre's
+ * direction, so it stays put when the solver widens the graze (centre nearer the cone).
+ */
+export function handlePoint(turn: ResolvedTurn, R: number, c: number): Vec {
+  const d = sub(turn.centre, turn.anchor);
+  const u = Math.hypot(d.x, d.y) > 1e-9 ? norm(d) : fromAngle(turn.pinned ?? 0);
+  return add(turn.anchor, scale(u, Math.max(0, R - c)));
+}
+
+export function CentreHandle({ turn, px, pinned, at }: { turn: ResolvedTurn; px: number; pinned: boolean; at: Vec }) {
+  const c = at;
   const a = 6 * px;
+  const widened = Math.hypot(turn.centre.x - at.x, turn.centre.y - at.y) > 1e-6;
   return (
     <g className={pinned ? 'centre-handle pinned' : 'centre-handle'}>
       <line className="spoke" x1={turn.anchor.x} y1={turn.anchor.y} x2={c.x} y2={c.y} />
+      {widened && <circle className="actual" cx={turn.centre.x} cy={turn.centre.y} r={a * 0.5} />}
       <circle cx={c.x} cy={c.y} r={a * 1.2} />
       <line x1={c.x - a} y1={c.y} x2={c.x + a} y2={c.y} />
       <line x1={c.x} y1={c.y - a} x2={c.x} y2={c.y + a} />
