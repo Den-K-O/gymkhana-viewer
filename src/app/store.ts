@@ -31,6 +31,8 @@ export interface EditorState {
   loadSeq: number;
   /** Route mode: new turns are inserted before this index (null = appended at the end). */
   insertAt: number | null;
+  /** The user manual is open over the canvas. */
+  helpOpen: boolean;
 
   /** Apply an edit as one undo step (no-op if the function returns the same track). */
   apply: (fn: (t: Track) => Track) => void;
@@ -46,6 +48,7 @@ export interface EditorState {
   setMode: (m: Mode) => void;
   setTool: (t: Tool) => void;
   setInsertAt: (i: number | null) => void;
+  setHelp: (open: boolean) => void;
 }
 
 const push = (past: Track[], t: Track) => [...past, t].slice(-HISTORY_LIMIT);
@@ -60,6 +63,7 @@ export const useEditor = create<EditorState>()((set, get) => ({
   tool: 'select',
   loadSeq: 0,
   insertAt: null,
+  helpOpen: false,
 
   apply: (fn) => {
     const { track, past, gestureBase } = get();
@@ -100,6 +104,7 @@ export const useEditor = create<EditorState>()((set, get) => ({
   setMode: (m) => set((s) => ({ mode: m, tool: 'select', insertAt: null, selection: m === s.mode ? s.selection : null })),
   setTool: (t) => set({ tool: t }),
   setInsertAt: (i) => set((s) => ({ insertAt: i === null || i >= s.track.route.turns.length ? null : Math.max(0, i) })),
+  setHelp: (open) => set({ helpOpen: open }),
 }));
 
 /** Drop a selection that no longer exists in the given track. */

@@ -2,6 +2,13 @@
 export const S = {
   appTitle: 'Gymkhana Track Builder',
 
+  help: {
+    button: 'Help and user manual (? or F1)',
+    title: 'User manual',
+    close: 'Close (Esc)',
+    keys: '? or F1 opens and closes the manual · Esc closes it',
+  },
+
   // File
   trackName: 'Track name',
   newTrack: 'New',

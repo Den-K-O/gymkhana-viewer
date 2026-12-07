@@ -281,6 +281,28 @@ await page.emulateMedia({ media: 'print' });
 check('print media hides the sidebar', !(await page.locator('aside.panel').isVisible()));
 await page.emulateMedia({ media: 'screen' });
 
+// ---- Help: the user manual over the canvas ----
+await page.locator('.tabs button', { hasText: 'Route' }).click();
+await page.locator('svg.viewport').click({ position: { x: 5, y: 5 }, modifiers: ['Control'] });
+await page.keyboard.press('?');
+check('? opens the manual', await eventually(async () => (await page.locator('.help').count()) === 1, 5000));
+check('manual opens at the Route section', await eventually(async () => (await page.locator('.help-toc li.on').innerText().catch(() => '')) === 'Route mode'));
+check('manual figures load', await eventually(() => page.evaluate(() => [...document.querySelectorAll('.help .manual img')].some((img) => img.complete && img.naturalWidth > 0)), 5000));
+const turnsBefore = await page.locator('.turn-list li:not(.route-end)').count();
+await page.keyboard.press('Backspace');
+check('app keys are ignored while the manual is open', (await page.locator('.turn-list li:not(.route-end)').count()) === turnsBefore);
+await page.locator('.help-toc a', { hasText: 'Keyboard and mouse reference' }).click();
+const headingTop = () => page.evaluate(() => document.getElementById('keyboard-and-mouse-reference').getBoundingClientRect().top);
+check('contents link scrolls to its section', await eventually(async () => (await headingTop()) < 80, 4000), `top ${await headingTop()}`);
+check('contents marks it current', await eventually(async () => (await page.locator('.help-toc li.on').innerText()) === 'Keyboard and mouse reference'));
+await page.screenshot({ path: `${shots}/smoke-help.png` });
+await page.keyboard.press('Escape');
+check('Esc closes the manual', await eventually(async () => (await page.locator('.help').count()) === 0));
+await page.locator('.help-btn').click();
+check('the ? button opens it', await eventually(async () => (await page.locator('.help').count()) === 1));
+await page.keyboard.press('F1');
+check('F1 closes it', await eventually(async () => (await page.locator('.help').count()) === 0));
+
 check('no page errors', errors.length === 0, errors.join(' | '));
 await browser.close();
 process.exit(failed ? 1 : 0);

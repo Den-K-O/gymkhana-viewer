@@ -156,7 +156,7 @@ export function EditorCanvas({
   useEffect(() => {
     const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;
     const down = (e: KeyboardEvent) => {
-      if (typing(e)) return;
+      if (typing(e) || useEditor.getState().helpOpen) return;
       if (e.code === 'Space') {
         space.current = true;
         e.preventDefault();

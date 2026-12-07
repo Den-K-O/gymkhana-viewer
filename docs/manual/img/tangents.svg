@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="306" height="654" viewBox="-4.6 -18.2 10.2 21.8" role="img"><title>Geometric line: turn circles joined by tangents</title><defs><style>
+.bg{fill:#fff}
+.route{fill:none;stroke:#e8590c;stroke-width:.09;stroke-linejoin:round;stroke-linecap:round}
+.route.blue{stroke:#1c7ed6}
+.route.grey{stroke:#868e96;stroke-dasharray:.25 .15}
+.route.faint{stroke-opacity:.35}
+.route.bad{stroke:#c92a2a;stroke-dasharray:.25 .15}
+.chev{fill:none;stroke:#e8590c;stroke-width:.07;stroke-linejoin:round;stroke-linecap:round}
+.chev.blue{stroke:#1c7ed6}
+.cone{fill:#d6336c;stroke:#fff;stroke-width:.03}
+.gcone{fill:#495057;stroke:#fff;stroke-width:.03}
+.gate{fill:none;stroke:#495057;stroke-width:.05}
+.circ{fill:none;stroke:#868e96;stroke-width:.03;stroke-dasharray:.15 .1}
+.circ.bad{stroke:#c92a2a}
+.clr{fill:#d6336c;fill-opacity:.08;stroke:#d6336c;stroke-width:.025;stroke-dasharray:.08 .06}
+.grid{stroke:#f1f3f5;stroke-width:.03}
+.grid.major{stroke:#dee2e6}
+.dim{stroke:#1d1d1f;stroke-width:.03;fill:none}
+.axis{stroke:#1d1d1f;stroke-width:.05;fill:none}
+.dot{fill:#1d1d1f}
+.start{fill:#2b8a3e}
+.goal{fill:#c92a2a}
+.pivot{fill:#fff;stroke:#7048e8;stroke-width:.06}
+.zoneL{fill:#e8590c;fill-opacity:.12}
+.zoneR{fill:#1c7ed6;fill-opacity:.12}
+text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;fill:#1d1d1f;font-size:.42px}
+.lbl{font-weight:600;fill:#495057}
+.cap{font-size:.5px;font-weight:600}
+.note{fill:#495057;font-size:.36px}
+.small{font-size:.32px}
+.halo{paint-order:stroke;stroke:#fff;stroke-width:.14px;stroke-linejoin:round}
+</style><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1d1f"/></marker></defs><rect class="bg" x="-4.6" y="-18.2" width="10.2" height="21.8"/><g transform="scale(1 -1)"><circle class="circ" cx="-1.392" cy="2.847" r="2"/><circle class="dot" cx="-1.392" cy="2.847" r="0.07"/><circle class="circ" cx="0.052" cy="13.601" r="2"/><circle class="dot" cx="0.052" cy="13.601" r="0.07"/><path class="route" d="M0.5 -1.5L0.6078 2.7969A2 2 0 0 1 0.5491 3.3303L-1.8884 13.1177A2 2 0 0 0 -0.0224 15.5996A2 2 0 0 0 2.0237 13.264L-0.5 -1.5"/><polyline class="chev" points="0.305,-0.515 0.532,-0.212 0.744,-0.526"/><polyline class="chev" points="0.365,1.884 0.592,2.187 0.805,1.873"/><polyline class="chev" points="0.108,4.193 0.247,4.545 0.535,4.299"/><polyline class="chev" points="-0.472,6.522 -0.333,6.874 -0.045,6.628"/><polyline class="chev" points="-1.052,8.85 -0.913,9.202 -0.625,8.957"/><polyline class="chev" points="-1.632,11.179 -1.493,11.531 -1.205,11.286"/><polyline class="chev" points="-2.179,13.591 -1.93,13.877 -1.74,13.55"/><polyline class="chev" points="-0.765,15.677 -0.409,15.549 -0.645,15.253"/><polyline class="chev" points="1.691,15.115 1.701,14.736 1.34,14.85"/><polyline class="chev" points="2.148,12.687 1.88,12.421 1.715,12.762"/><polyline class="chev" points="1.744,10.322 1.475,10.055 1.31,10.396"/><polyline class="chev" points="1.34,7.956 1.071,7.69 0.906,8.03"/><polyline class="chev" points="0.935,5.59 0.666,5.324 0.502,5.665"/><polyline class="chev" points="0.531,3.225 0.262,2.958 0.097,3.299"/><polyline class="chev" points="0.126,0.859 -0.142,0.593 -0.307,0.933"/><polygon class="gate" points="-1,0 1,0 1,-3 -1,-3"/><line class="gate" x1="0" y1="0" x2="0" y2="-3"/><circle class="gcone" cx="-1" cy="0" r="0.16"/><circle class="gcone" cx="0" cy="0" r="0.16"/><circle class="gcone" cx="1" cy="0" r="0.16"/><circle class="gcone" cx="-1" cy="-3" r="0.16"/><circle class="gcone" cx="0" cy="-3" r="0.16"/><circle class="gcone" cx="1" cy="-3" r="0.16"/><circle class="cone" cx="0" cy="3" r="0.16"/><circle class="cone" cx="0" cy="15" r="0.16"/></g><text class="halo lbl" x="0.3" y="-3.1" text-anchor="start">A</text><text class="halo lbl" x="0.3" y="-15.1" text-anchor="start">B</text><text class="halo note" x="-0.32" y="-8.224" text-anchor="start">tangent straight</text><text class="halo note" x="0.052" y="-15.951" text-anchor="middle">turn circle, radius R</text></svg>

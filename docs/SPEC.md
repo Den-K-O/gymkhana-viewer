@@ -922,6 +922,11 @@ C (−4, 15), D (4, 15).
    sheet.
 7. **M6** Polish: Adachi auto-colour, share links, dimension lines, B&W mode.
 
+*As built (after M5):* a user manual, `docs/manual/MANUAL.md`, is shown in the app over the
+canvas (**?** button, `?` or F1; Esc closes) and opens at the current mode's section. Its
+diagrams are drawn by `tools/manual/figures.tsx` with the geometry code, and its screenshots
+are taken by `tools/manual/shots.mjs`, so both can be regenerated when the app changes.
+
 Free pivots, repeat blocks and gate types are in v1 scope: M1 covers the geometry
 and M3 the UI.
 

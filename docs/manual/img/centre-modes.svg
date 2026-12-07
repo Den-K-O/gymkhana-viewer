@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="607" height="326" viewBox="-3.4 -10 13.8 7.4" role="img"><title>Turn centre: on the cone or graze</title><defs><style>
+.bg{fill:#fff}
+.route{fill:none;stroke:#e8590c;stroke-width:.09;stroke-linejoin:round;stroke-linecap:round}
+.route.blue{stroke:#1c7ed6}
+.route.grey{stroke:#868e96;stroke-dasharray:.25 .15}
+.route.faint{stroke-opacity:.35}
+.route.bad{stroke:#c92a2a;stroke-dasharray:.25 .15}
+.chev{fill:none;stroke:#e8590c;stroke-width:.07;stroke-linejoin:round;stroke-linecap:round}
+.chev.blue{stroke:#1c7ed6}
+.cone{fill:#d6336c;stroke:#fff;stroke-width:.03}
+.gcone{fill:#495057;stroke:#fff;stroke-width:.03}
+.gate{fill:none;stroke:#495057;stroke-width:.05}
+.circ{fill:none;stroke:#868e96;stroke-width:.03;stroke-dasharray:.15 .1}
+.circ.bad{stroke:#c92a2a}
+.clr{fill:#d6336c;fill-opacity:.08;stroke:#d6336c;stroke-width:.025;stroke-dasharray:.08 .06}
+.grid{stroke:#f1f3f5;stroke-width:.03}
+.grid.major{stroke:#dee2e6}
+.dim{stroke:#1d1d1f;stroke-width:.03;fill:none}
+.axis{stroke:#1d1d1f;stroke-width:.05;fill:none}
+.dot{fill:#1d1d1f}
+.start{fill:#2b8a3e}
+.goal{fill:#c92a2a}
+.pivot{fill:#fff;stroke:#7048e8;stroke-width:.06}
+.zoneL{fill:#e8590c;fill-opacity:.12}
+.zoneR{fill:#1c7ed6;fill-opacity:.12}
+text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;fill:#1d1d1f;font-size:.42px}
+.lbl{font-weight:600;fill:#495057}
+.cap{font-size:.5px;font-weight:600}
+.note{fill:#495057;font-size:.36px}
+.small{font-size:.32px}
+.halo{paint-order:stroke;stroke:#fff;stroke-width:.14px;stroke-linejoin:round}
+</style><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1d1f"/></marker></defs><rect class="bg" x="-3.4" y="-10" width="13.8" height="7.4"/><g transform="scale(1 -1)"><circle class="clr" cx="0" cy="6" r="0.6"/><circle class="circ" cx="0" cy="6" r="2"/><path class="route" d="M0 -1.5L1.9276 5.4667A2 2 0 0 1 0 8A2 2 0 0 1 -1.9276 5.4667L0 -1.5"/><polyline class="chev" points="0.049,-0.497 0.343,-0.259 0.473,-0.614"/><polyline class="chev" points="0.689,1.816 0.983,2.054 1.113,1.699"/><polyline class="chev" points="1.329,4.129 1.623,4.368 1.753,4.012"/><polyline class="chev" points="1.76,6.344 1.874,6.705 2.179,6.48"/><polyline class="chev" points="0.317,7.765 0.022,8.002 0.342,8.205"/><polyline class="chev" points="-1.53,6.935 -1.858,6.746 -1.931,7.117"/><polyline class="chev" points="-1.505,4.765 -1.635,4.41 -1.929,4.648"/><polyline class="chev" points="-0.865,2.452 -0.995,2.097 -1.289,2.335"/><polyline class="chev" points="-0.225,0.139 -0.355,-0.216 -0.649,0.022"/><polygon class="gate" points="-0.75,0 0.75,0 0.75,-3 -0.75,-3"/><circle class="gcone" cx="-0.75" cy="0" r="0.16"/><circle class="gcone" cx="0.75" cy="0" r="0.16"/><circle class="gcone" cx="-0.75" cy="-3" r="0.16"/><circle class="gcone" cx="0.75" cy="-3" r="0.16"/><circle class="cone" cx="0" cy="6" r="0.16"/><line class="dim" x1="0" y1="6" x2="-1.689" y2="7.072" marker-end="url(#ah)"/><circle class="dot" cx="0" cy="6" r="0.07"/></g><text class="halo cap" x="-0.724" y="-6.086" text-anchor="start">R</text><text class="halo note" x="0.3" y="-5.55" text-anchor="start">centre = cone A</text><text class="halo cap" x="0" y="-9.4" text-anchor="middle">On the cone</text><text class="halo small" x="0" y="-8.85" text-anchor="middle">wide: the line keeps R from the cone</text><g transform="translate(7 0)"><g transform="scale(1 -1)"><circle class="clr" cx="0" cy="6" r="0.6"/><circle class="circ" cx="0" cy="4.6" r="2"/><path class="route" d="M0 -1.5L1.8894 3.9443A2 2 0 0 1 0 6.6A2 2 0 0 1 -1.8894 3.9443L0 -1.5"/><polyline class="chev" points="0.113,-0.502 0.422,-0.283 0.529,-0.646"/><polyline class="chev" points="0.9,1.765 1.209,1.984 1.316,1.621"/><polyline class="chev" points="1.692,4.005 1.973,4.258 2.122,3.91"/><polyline class="chev" points="1.168,5.961 1.033,6.315 1.411,6.328"/><polyline class="chev" points="-0.845,6.182 -1.224,6.184 -1.099,6.542"/><polyline class="chev" points="-1.781,4.385 -1.92,4.033 -2.208,4.279"/><polyline class="chev" points="-1.027,2.129 -1.133,1.766 -1.442,1.985"/><polyline class="chev" points="-0.24,-0.138 -0.347,-0.501 -0.655,-0.283"/><polygon class="gate" points="-0.75,0 0.75,0 0.75,-3 -0.75,-3"/><circle class="gcone" cx="-0.75" cy="0" r="0.16"/><circle class="gcone" cx="0.75" cy="0" r="0.16"/><circle class="gcone" cx="-0.75" cy="-3" r="0.16"/><circle class="gcone" cx="0.75" cy="-3" r="0.16"/><circle class="cone" cx="0" cy="6" r="0.16"/><line class="dim" x1="0" y1="4.6" x2="-1.689" y2="5.672" marker-end="url(#ah)"/><circle class="dot" cx="0" cy="4.6" r="0.07"/><circle class="dot" cx="0" cy="6.6" r="0.06"/><line class="dim" x1="0" y1="6" x2="0" y2="6.6"/></g><text class="halo cap" x="-0.724" y="-4.686" text-anchor="start">R</text><text class="halo cap" x="0.12" y="-6.3" text-anchor="start">c</text><text class="halo small" x="0" y="-7.1" text-anchor="middle">touch</text><text class="halo note" x="0.2" y="-4.2" text-anchor="start">centre</text><text class="halo lbl" x="-0.3" y="-5.85" text-anchor="end">A</text><text class="halo cap" x="0" y="-9.4" text-anchor="middle">Graze (default)</text><text class="halo small" x="0" y="-8.85" text-anchor="middle">tight: the line passes c from the cone</text></g></svg>

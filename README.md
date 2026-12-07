@@ -4,6 +4,7 @@ Browser app for designing moto-gymkhana courses: place cones and gates, build th
 line by choosing which side of each cone to pass, preview the run as a top-down
 animation, and print the course as a sequence of readable panels.
 
+- **User manual: [docs/manual/MANUAL.md](docs/manual/MANUAL.md)** (also in the app: press `?` or F1)
 - Specification: [docs/SPEC.md](docs/SPEC.md)
 - Reference material (regulations, base-figure schemes, layouts): [docs/reference/](docs/reference/README.md)
 
@@ -20,6 +21,13 @@ npm run build    # type-check + production build into dist/
 npm run smoke    # browser smoke test against `npm run preview` (needs Chromium; CHROME=path)
 ```
 
+The manual's pictures are generated, so they follow the app:
+
+```sh
+npm run manual:figures                     # diagrams (docs/manual/img/*.svg) from the geometry code
+npm run manual:shots -- http://localhost:4173/  # screenshots, against `npm run preview`
+```
+
 ## Layout
 
 ```
@@ -29,10 +37,11 @@ src/editor/     SVG canvas (pan/zoom, hit-testing, drag), drawing layers, side p
 src/app/        app shell, editor store (undo/redo), persistence, UI strings
 src/sim/        speed profile (lean, roll-rate, accel/brake limits)
 src/preview/    animation: sprite, playback, HUD, overlay
+src/help/       in-app user manual (renders docs/manual/MANUAL.md)
 src/assets/     generated sprite sheet (node tools/gen-sprites.ts)
-tools/          sprite generator, browser smoke test
+tools/          sprite generator, browser smoke test, manual figures and screenshots
 tests/          Vitest suites (SPEC §9)
-docs/           spec and reference material
+docs/           user manual, spec and reference material
 ```
 
 ## Status
@@ -46,6 +55,7 @@ docs/           spec and reference material
 | M4 sim + sprites + animation | done |
 | M4b fluidity solver (worker, continuation, FL tests) | done |
 | M5 print / export (panels, pages, setup sheet, SVG/PNG, browser print) | done |
+| User manual (in-app help, generated figures and screenshots) | done |
 | M6 polish | next |
 
 Layout mode works: click to add cones (grid snap, Alt to bypass), drag cones and gates,

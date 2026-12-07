@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import { EditorCanvas } from "../editor/EditorCanvas";
 import { FilePanel } from "../editor/panels/FilePanel";
 import { IssuesPanel } from "../editor/panels/IssuesPanel";
@@ -23,6 +23,8 @@ import { restoreTrack, startAutosave } from "./persist";
 import { useEditor, type Mode } from "./store";
 import { S } from "./strings";
 
+const HelpView = lazy(() => import("../help/HelpView"));
+
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLInputElement ||
   t instanceof HTMLSelectElement ||
@@ -32,7 +34,17 @@ const isTyping = (t: EventTarget | null) =>
 const runTime = { current: 0 };
 
 function onKey(e: KeyboardEvent) {
-  if (isTyping(e.target)) return;
+  const typing = isTyping(e.target);
+  if (e.key === "F1" || (e.key === "?" && !typing)) {
+    e.preventDefault();
+    useEditor.getState().setHelp(!useEditor.getState().helpOpen);
+    return;
+  }
+  if (useEditor.getState().helpOpen) {
+    if (e.key === "Escape") useEditor.getState().setHelp(false);
+    return;
+  }
+  if (typing) return;
   if (e.code === "Space" && useEditor.getState().mode === "preview") {
     e.preventDefault();
     togglePlay(runTime.current);
@@ -112,6 +124,7 @@ export function App() {
   const underlay =
     mode === "route" && fluid.path !== geo ? fluid.path : undefined;
   const hasRoute = track.route.turns.length > 0;
+  const helpOpen = useEditor((s) => s.helpOpen);
   const sim = useMemo(
     () =>
       mode === "preview" && hasRoute ? simulate(path, track.params.sim) : null,
@@ -134,7 +147,17 @@ export function App() {
   return (
     <div className="app">
       <aside className="panel">
-        <h1>{S.appTitle}</h1>
+        <h1>
+          {S.appTitle}
+          <button
+            className={`help-btn${helpOpen ? " on" : ""}`}
+            title={S.help.button}
+            aria-label={S.help.button}
+            onClick={() => useEditor.getState().setHelp(!helpOpen)}
+          >
+            ?
+          </button>
+        </h1>
         <ModeTabs />
         <FilePanel />
         {mode === "route" && <TurnPanel path={path} />}
@@ -176,6 +199,11 @@ export function App() {
           />
         )}
         {sim && <Hud path={path} sim={sim} />}
+        {helpOpen && (
+          <Suspense fallback={null}>
+            <HelpView />
+          </Suspense>
+        )}
       </main>
     </div>
   );
