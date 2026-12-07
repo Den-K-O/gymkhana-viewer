@@ -114,7 +114,9 @@ describe('G18 convergence on fixture routes', () => {
   it('every routed fixture converges in graze mode', () => {
     for (const fig of Object.values(FIGURES)) {
       if (!fig.route.turns.length) continue;
-      for (const R of [1.5, 2, 3]) {
+      // Routes with pinned centres are tuned for their own R.
+      const pinned = fig.route.turns.some((t) => t.offsetAngle !== undefined);
+      for (const R of pinned ? [fig.params.turnRadius] : [1.5, 2, 3]) {
         const p = buildPath(withParams(fig, { turnRadius: R, defaultCentre: 'graze' }));
         expect(count(p, 'GRAZE_FALLBACK'), `${fig.name} R=${R}`).toBe(0);
       }

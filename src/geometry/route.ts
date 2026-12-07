@@ -536,6 +536,7 @@ export function buildPath(track: Track, opts: BuildOptions = {}): Path {
     }
   } else {
     const want = turns.map((t) => t.mode === 'graze' && t.pinned === undefined);
+    const n = turns.length;
     // Graze centres for given graze distances, on a copy of the turns. Score: missing
     // tangents first, then auto graze turns that fell back to the cone. `graft` adds the
     // graft step (slow when many turns fell back), left out while searching.
@@ -549,30 +550,31 @@ export function buildPath(track: Track, opts: BuildOptions = {}): Path {
       return { ts, iss, grafted, score, clear };
     };
     let best = solve(turns.map(() => c), true);
-    // A pinned centre that breaks the line (e.g. pulled in line with the cones, onto the next
-    // turn's circle) moves towards its cone along the pinned direction: the smallest graze
-    // distance that scores as well as cone-centred, by bisection. Re-run on every drag.
-    const pinned = turns.flatMap((t, k) => (t.mode === 'graze' && t.pinned !== undefined ? [k] : []));
-    if (best.score > 0 && pinned.length && R - c > 1e-9) {
-      let clear = best.clear;
-      let base = solve(clear, false).score;
-      for (const k of pinned) {
-        const at = (g: number) => solve(clear.map((x, j) => (j === k ? g : x)), false);
-        const top = at(R);
-        if (top.score >= base) continue;
-        let lo = clear[k]!;
-        let hi = R;
-        for (let i = 0; i < PIN_BISECT; i++) {
-          const mid = (lo + hi) / 2;
-          if (at(mid).score <= top.score) hi = mid;
-          else lo = mid;
+    // Pinned centres next to a missing tangent (e.g. pulled in line with the cones, onto the
+    // next turn's circle) move towards their cones along the pinned directions: the smallest
+    // graze distance, shared by them, that does as well as cone-centred, by bisection with the
+    // other graze turns re-solved each step. Re-run on every drag, so kept to a few solves.
+    if (best.score >= 1000 && R - c > 1e-9) {
+      const ch = computeChain(best.ts, best.ts.map((t) => t.centre), R, start, finish, closed);
+      const near = new Set(
+        ch.tangents.flatMap((t, i) => (t.valid ? [] : closed ? [(i - 1 + n) % n, i % n] : [i - 1, i].filter((k) => k >= 0 && k < n))),
+      );
+      const group = [...near].filter((k) => turns[k]!.mode === 'graze' && turns[k]!.pinned !== undefined);
+      if (group.length) {
+        const withG = (g: number) => best.clear.map((x, j) => (group.includes(j) ? Math.max(x, g) : x));
+        const base = solve(best.clear, false).score;
+        const top = solve(withG(R), false).score;
+        if (top < base) {
+          let lo = c;
+          let hi = R;
+          for (let i = 0; i < PIN_BISECT; i++) {
+            const mid = (lo + hi) / 2;
+            if (solve(withG(mid), false).score <= top) hi = mid;
+            else lo = mid;
+          }
+          const widened = solve(withG(hi), true);
+          if (widened.score < best.score) best = widened;
         }
-        clear = clear.map((x, j) => (j === k ? hi : x));
-        base = top.score;
-      }
-      if (clear !== best.clear) {
-        const widened = solve(clear, true);
-        if (widened.score < best.score) best = widened;
       }
     }
     turns.splice(0, turns.length, ...best.ts);
@@ -581,7 +583,6 @@ export function buildPath(track: Track, opts: BuildOptions = {}): Path {
     reportWidened(turns, c, issues);
     const centres = turns.map((t) => t.centre);
     const ch = computeChain(turns, centres, R, start, finish, closed);
-    const n = turns.length;
     const pushLine = (t: Tangent, k: number) => {
       if (!t.valid) {
         if (!closed && k === 0)

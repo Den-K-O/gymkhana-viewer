@@ -5,6 +5,8 @@
  */
 import { defaultGate, defaultParams } from '../defaults';
 import type { Gate, Track, Turn } from '../types';
+import { parseTrack } from '../schema';
+import shisoRoute from './shiso-gp.track.json';
 
 type ConeSpec = [id: string, x: number, y: number];
 
@@ -61,6 +63,9 @@ export const FIGURES: Record<string, Track> = {
     ['D', 0, 16],
   ]),
   shiso: makeTrack('Shiso GP', { type: 'line2', width: 2, depth: 0 }, column(4, 8, 12, 16)),
+  // The whole Shiso GP route as ridden (transcribed in the editor by the user), with the
+  // U-turn centres at A and D pinned in line with the cones; tuned for R 2 m.
+  shisoRoute: parseTrack(shisoRoute),
   triangle: makeTrack('Triangle GP', { width: 1.5, depth: 3 }, [
     // Gate-to-apex distance is not stated in the scheme; 3 m assumed.
     ['A', 0, 3],

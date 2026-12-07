@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "name": "Shiso GP (full route)",
+  "start": {
+    "type": "line2",
+    "x": 0,
+    "y": 0,
+    "rotation": 1.5707963267948966,
+    "width": 2,
+    "depth": 0
+  },
+  "cones": [
+    {
+      "id": "A",
+      "x": 0,
+      "y": 4,
+      "label": "A"
+    },
+    {
+      "id": "B",
+      "x": 0,
+      "y": 8,
+      "label": "B"
+    },
+    {
+      "id": "C",
+      "x": 0,
+      "y": 12,
+      "label": "C"
+    },
+    {
+      "id": "D",
+      "x": 0,
+      "y": 16,
+      "label": "D"
+    }
+  ],
+  "pivots": [
+    {
+      "id": "P1",
+      "x": -2.5,
+      "y": 10
+    },
+    {
+      "id": "P2",
+      "x": 2,
+      "y": 10
+    }
+  ],
+  "route": {
+    "turns": [
+      {
+        "at": {
+          "cone": "A"
+        },
+        "dir": "R",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "B"
+        },
+        "dir": "L",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "C"
+        },
+        "dir": "R",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "D"
+        },
+        "dir": "L",
+        "extraLaps": 0,
+        "offsetAngle": -1.5579141034931978
+      },
+      {
+        "at": {
+          "cone": "C"
+        },
+        "dir": "R",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "B"
+        },
+        "dir": "L",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "A"
+        },
+        "dir": "R",
+        "extraLaps": 0,
+        "offsetAngle": 1.5455803381654274
+      },
+      {
+        "at": {
+          "cone": "B"
+        },
+        "dir": "L",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "pivot": "P1"
+        },
+        "dir": "L",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "pivot": "P2"
+        },
+        "dir": "R",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "C"
+        },
+        "dir": "R",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "D"
+        },
+        "dir": "L",
+        "extraLaps": 0,
+        "offsetAngle": -1.549620761115851
+      },
+      {
+        "at": {
+          "cone": "C"
+        },
+        "dir": "R",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "pivot": "P1"
+        },
+        "dir": "R",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "pivot": "P2"
+        },
+        "dir": "L",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "B"
+        },
+        "dir": "L",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "A"
+        },
+        "dir": "R",
+        "extraLaps": 0,
+        "offsetAngle": 1.5656153937330188
+      },
+      {
+        "at": {
+          "cone": "D"
+        },
+        "dir": "L",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "A"
+        },
+        "dir": "R",
+        "extraLaps": 0
+      },
+      {
+        "at": {
+          "cone": "D"
+        },
+        "dir": "R",
+        "extraLaps": 1,
+        "offsetAngle": -1.5724220857988847
+      },
+      {
+        "at": {
+          "cone": "A"
+        },
+        "dir": "L",
+        "extraLaps": 1,
+        "offsetAngle": 1.55198073456718
+      },
+      {
+        "at": {
+          "pivot": "P2"
+        },
+        "dir": "L",
+        "extraLaps": 0
+      }
+    ]
+  },
+  "params": {
+    "turnRadius": 2,
+    "bikeMinRadius": 1.4,
+    "coneClearance": 0.6,
+    "defaultCentre": "graze",
+    "fluidity": 1,
+    "grid": {
+      "step": 0.5,
+      "snap": true
+    },
+    "sim": {
+      "maxLeanDeg": 52,
+      "accel": 7,
+      "brake": 8.5,
+      "vMax": 14,
+      "leanRateDeg": 240,
+      "minTransition": 0.3
+    }
+  },
+  "print": {
+    "showPivots": true,
+    "bw": false,
+    "context": true,
+    "setupSheet": true
+  }
+}
