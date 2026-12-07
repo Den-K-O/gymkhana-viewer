@@ -7,7 +7,7 @@ animation, and print the course as a sequence of readable panels.
 - **User manual: [docs/manual/MANUAL.md](docs/manual/MANUAL.md)**, in Ukrainian [docs/manual/MANUAL.uk.md](docs/manual/MANUAL.uk.md) (also in the app: press `?` or F1)
 - Specification: [docs/SPEC.md](docs/SPEC.md)
 - Bike sprites from an image model (template, prompts, importer): [sprites/README.md](sprites/README.md)
-- Reference material (regulations, base-figure schemes, layouts): [docs/reference/](docs/reference/README.md)
+- Reference material (regulations, base-figure schemes, layouts; sources only): [docs/reference/](docs/reference/README.md)
 
 ## Setup
 
@@ -95,3 +95,9 @@ browser, or download an SVG of the pages, a PNG strip, or a PNG per panel.
 Preview mode (3): animated run with lean-angle sprites, play/pause (Space), speed,
 scrubber, follow camera, trail, speed colours and a HUD. The speed profile respects
 lean angle, roll rate, acceleration and braking (Club / Elite rider presets).
+
+## License
+
+[MIT](LICENSE), covering the code, the user manual and the bike sprites. The third-party
+reference material listed in [docs/reference/](docs/reference/README.md) is not part of the
+project and not covered.

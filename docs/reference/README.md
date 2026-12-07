@@ -1,7 +1,9 @@
 # Reference material
 
-Local copies of third-party regulations and course maps, kept for reference while
-building the app. They are not ours to redistribute; see each source.
+Third-party regulations, course maps and figure schemes used while building the app.
+They are not ours to redistribute, so they are **not in the repository**: fetch them from
+the sources below into the folders named here (the folders are git-ignored). Only this
+README and our own transcription, `figures-catalogue.md`, are part of the project.
 
 ## regulations/
 | File | What it gives us | Source |

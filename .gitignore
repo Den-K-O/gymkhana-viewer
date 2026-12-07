@@ -9,3 +9,8 @@ dist/
 
 # Sprite importer review images
 sprites/out/
+
+# Third-party reference copies (see docs/reference/README.md): kept locally, not ours to redistribute
+docs/reference/regulations/
+docs/reference/course-maps/
+docs/reference/figures-ua/
