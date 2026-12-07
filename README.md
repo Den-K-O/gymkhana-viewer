@@ -39,7 +39,7 @@ src/app/        app shell, editor store (undo/redo), persistence, UI strings
 src/sim/        speed profile (lean, roll-rate, accel/brake limits)
 src/preview/    animation: sprite, playback, HUD, overlay
 src/help/       in-app user manual (renders docs/manual/MANUAL.md)
-src/assets/     generated sprite sheet (node tools/gen-sprites.ts)
+src/assets/     bike sprite sheets (classic: npm run sprites:bike)
 tools/          sprite generator, browser smoke test, manual figures and screenshots
 tests/          Vitest suites (SPEC §9)
 docs/           user manual, spec and reference material

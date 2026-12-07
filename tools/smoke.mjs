@@ -220,7 +220,7 @@ await page.keyboard.press('Escape');
 // ---- Preview mode (M4) ----
 await page.keyboard.press('3');
 check('preview tab active', (await page.locator('.tabs button.on').innerText()) === 'Preview');
-check('HUD and bike shown', (await page.locator('.hud').count()) === 1 && (await page.locator('use.bike').count()) === 1);
+check('HUD and bike shown', (await page.locator('.hud').count()) === 1 && (await page.locator('g.bike').count()) === 1);
 const hudTime = async () => Number((await page.locator('.hud b').first().innerText()).split('/')[0]);
 await page.keyboard.press('Space');
 await page.waitForTimeout(800);
@@ -235,15 +235,18 @@ check('scrubber seeks', Math.abs((await hudTime()) - 9) < 0.05);
 const frames = new Set();
 for (const t of [5, 7, 9, 11, 13]) {
   await page.locator('.scrubber').fill(String(t));
-  frames.add(await page.locator('use.bike').getAttribute('href'));
+  frames.add(await page.locator('g.bike').getAttribute('data-frame'));
 }
 check('bike frame leans in turns', [...frames].some((f) => !f.endsWith('bike-0')) && frames.size > 1, [...frames].join(' '));
-// Bike selector: the drawn bike is always there; a PNG sheet, if any, renders as an image.
+// Bike selector: the classic sheet comes first; every sheet renders as an image.
 const bikeOptions = await page.locator('select.bike-select option').evaluateAll((os) => os.map((o) => o.value));
-check('bike selector offers the drawn bike', bikeOptions[0] === 'classic', bikeOptions.join(','));
+check('bike selector offers the classic bike first', bikeOptions[0] === 'classic', bikeOptions.join(','));
+const bikeHref = () => page.locator('image.bike-png').getAttribute('href');
+const classicHref = await bikeHref();
+check('PNG bike renders', (await page.locator('image.bike-png').count()) === 1 && !!classicHref);
 if (bikeOptions.length > 1) {
   await page.locator('select.bike-select').selectOption(bikeOptions[1]);
-  check('PNG bike renders', await eventually(async () => (await page.locator('image.bike-png').count()) === 1 && (await page.locator('use.bike').count()) === 0));
+  check('bike selector swaps the sheet', await eventually(async () => (await bikeHref()) !== classicHref));
   await page.locator('select.bike-select').selectOption('classic');
 }
 await page.getByLabel('Speed colours').check();
@@ -252,9 +255,10 @@ await page.screenshot({ path: `${shots}/smoke-preview.png` });
 await page.getByLabel('Follow').check();
 await page.locator('.scrubber').fill('14');
 await page.waitForTimeout(100);
-const bb = await page.locator('use.bike').boundingBox();
+// The bike's origin on screen (the cell's bounding box would include the whole sheet image).
+const bikeX = await page.locator('g.bike').evaluate((g) => g.parentElement.getScreenCTM().e);
 const vb = await svg.boundingBox();
-check('follow centres the bike', Math.abs(bb.x + bb.width / 2 - (vb.x + vb.width / 2)) < 40, `${bb.x + bb.width / 2} vs ${vb.x + vb.width / 2}`);
+check('follow centres the bike', Math.abs(bikeX - (vb.x + vb.width / 2)) < 40, `${bikeX} vs ${vb.x + vb.width / 2}`);
 await page.getByLabel('Follow').uncheck();
 await page.locator('.field', { hasText: 'Preset' }).locator('select').selectOption('elite');
 await page.waitForTimeout(100);

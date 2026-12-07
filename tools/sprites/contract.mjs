@@ -22,7 +22,5 @@ export const BODY_PX = 360;
 export const TEMPLATE_CELL_H = 576;
 /** Background the image model is asked to paint, keyed out by the importer. */
 export const KEY = '#ff00ff';
-/** Length of the generated vector bike used for the template silhouettes. */
-export const SILHOUETTE_LENGTH_M = 2.0;
 /** Tyre radius used to place lean frames (a leaned tyre's ends shift inward by r·sin θ). */
 export const TYRE_R_M = 0.3;

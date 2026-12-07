@@ -22,10 +22,10 @@ describe('PNG bike sheets', () => {
     expect(sheetFrame(rad(4)).mirror).toBe(false);
   });
 
-  it('always offer the drawn bike, and fall back to it', () => {
+  it('always offer the classic bike first, and fall back to it', () => {
     expect(SKINS[0]!.id).toBe('classic');
     expect(skinById('no-such-bike').id).toBe('classic');
-    for (const s of SKINS.slice(1)) {
+    for (const s of SKINS) {
       expect(s.url, s.id).toBeTruthy();
       expect(s.lengthM, s.id).toBeGreaterThan(1);
     }

@@ -210,7 +210,7 @@ Preview runs a rider model along the route and shows the result.
 - **Follow:** keep the bike centred on the canvas.
 - **Trail:** draw the part of the route already ridden. Earlier turns fade.
 - **Speed colours:** colour the whole route by speed, from blue (slow) through green and yellow to red (fastest).
-- **Bike:** how the bike looks. *Classic (drawn)* is always there; any other bikes are sprite sheets added to the project (see `sprites/README.md`). The choice is remembered in this browser.
+- **Bike:** how the bike looks. *Classic* (rendered from a 3D model, front wheel and bars turning into the lean) is the default; any other bikes are sprite sheets added to the project (see `sprites/README.md`). The choice is remembered in this browser.
 
 The readout over the canvas shows **Time**, **Speed** (km/h), **Lean** (degrees, L or R) and the current **Turn**. The bike sprite leans with the model.
 

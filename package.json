@@ -14,6 +14,7 @@
     "smoke": "node tools/smoke.mjs",
     "manual:figures": "node tools/manual/figures.mjs",
     "manual:shots": "node tools/manual/shots.mjs",
+    "sprites:bike": "node tools/gen-sprites.ts",
     "sprites:template": "node tools/sprites/template.mjs",
     "sprites:import": "node tools/sprites/import.mjs"
   },

@@ -149,7 +149,6 @@ export const S = {
   trail: 'Trail',
   heatmap: 'Speed colours',
   bike: 'Bike',
-  bikeClassic: 'Classic (drawn)',
   rider: 'Rider model',
   simPreset: 'Preset',
   presetClub: 'Club rider',

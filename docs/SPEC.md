@@ -628,15 +628,19 @@ interface SimParams {
 - The script outputs `public/sprites/bike.svg` (a symbol sheet) and a PNG atlas.
   Hand-drawn art can replace them later under the same frame contract: same count,
   same angles, same anchor.
-- **As built (M4):**
-  - `node tools/gen-sprites.ts` writes `src/assets/sprites/bike.svg` (imported raw
-    and inlined into the canvas `<defs>`, so it also works in exports). Frames are
-    `<g id="bike-R50">` … `bike-0` … `bike-L50`; units are metres, x forward, y to
-    the rider's left, origin mid-wheelbase on the ground. No PNG atlas: the SVG
-    frames are enough for the canvas and for print.
-  - Tyres are projected as leaned discs (their outline widens); other layers are
-    shifted by h·sin θ and narrowed by cos θ. The rider hangs off (hips, torso,
-    head to the inside), the inside knee comes out, and the bars turn into the lean.
+- **As built (M4, revised):**
+  - The canvas draws PNG sprite sheets (`src/assets/bikes/<id>/sheet.png` +
+    `bike.json`, format in `tools/sprites/contract.mjs`: 3 × 2 cells of 512 px, left
+    leans 0–50°, right leans mirrored), picked in the Preview panel's Bike selector.
+    Preview only: no export draws the bike.
+  - `node tools/gen-sprites.ts` builds the default "Classic" sheet from a small 3D
+    model (superellipsoid parts, torus tyres): the front end steers about the raked
+    axis (0.5 × lean, gymkhana-tight), the rider hangs off, then the model is leaned
+    about the ground line and projected from above with flat shading and per-part
+    outlines. It renders the sheet through Chromium, and also writes
+    `sprites/reference/bike-3d.svg`, the silhouettes in `sprites/template.png`.
+  - Other bikes are made with an image model from that template and imported with
+    `npm run sprites:import` (see `sprites/README.md`).
   - Posture variants (counter-lean) are not drawn yet.
 
 ### 6.4 As built (M4)

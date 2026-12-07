@@ -154,4 +154,4 @@ For a frame that needs a nudge, there are two places to fix it:
   4. Hide the guides layer, then **File → Export As…** PNG at 1536 × 1024, keeping the transparency.
   5. Optional: `npm run sprites:import -- src/assets/bikes/<id>/sheet.png --id <id> --align cell` re-checks it, writes the review image and keeps your placement.
 
-`npm run sprites:template` re-creates `template.png` and `guides.png` from the drawn bike, in case the format in `tools/sprites/contract.mjs` changes.
+`npm run sprites:template` re-creates `template.png` and `guides.png` from the 3D reference bike (`npm run sprites:bike` renders it, and the Classic sheet), in case the format in `tools/sprites/contract.mjs` changes.

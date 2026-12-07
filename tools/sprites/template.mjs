@@ -4,11 +4,13 @@
 // Usage: node tools/sprites/template.mjs [chromePath]
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
-import { BODY_PX, CELL, COLS, FRAMES, KEY, ROWS, SHEET_H, SHEET_W, SILHOUETTE_LENGTH_M, TEMPLATE_CELL_H } from './contract.mjs';
+import { BODY_PX, CELL, COLS, FRAMES, KEY, ROWS, SHEET_H, SHEET_W, TEMPLATE_CELL_H } from './contract.mjs';
 
 const exe = process.argv[2] ?? process.env.CHROME ?? '/usr/bin/chromium-browser';
-const defs = /<defs>([\s\S]*)<\/defs>/.exec(readFileSync('src/assets/sprites/bike.svg', 'utf8'))[1];
-const s = BODY_PX / SILHOUETTE_LENGTH_M; // px per metre for the reference silhouettes
+// Pose silhouettes: the 3D reference bike (node tools/gen-sprites.ts writes it).
+const defs = /<defs>([\s\S]*)<\/defs>/.exec(readFileSync('sprites/reference/bike-3d.svg', 'utf8'))[1];
+const { lengthM } = JSON.parse(readFileSync('src/assets/bikes/classic/bike.json', 'utf8'));
+const s = BODY_PX / lengthM; // px per metre for the reference silhouettes
 
 function cellGuides(i, { labels, colour, cellH }) {
   const col = i % COLS;

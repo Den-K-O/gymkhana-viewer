@@ -1,10 +1,9 @@
 /**
- * Bike looks for the preview sprite: the drawn vector bike, plus any PNG sprite sheets in
- * src/assets/bikes/<id>/ (sheet.png + bike.json), found at build time.
+ * Bike looks for the preview sprite: the PNG sprite sheets in src/assets/bikes/<id>/
+ * (sheet.png + bike.json), found at build time. 'classic' is rendered from the 3D model in
+ * tools/gen-sprites.ts and is the default.
  * The sheet format is tools/sprites/contract.mjs (a test keeps these numbers in step).
  */
-import { S } from '../app/strings';
-
 export const SHEET = {
   cell: 512,
   cols: 3,
@@ -18,8 +17,8 @@ export const SHEET = {
 export interface BikeSkin {
   id: string;
   name: string;
-  /** PNG sheet URL; absent for the drawn vector bike. */
-  url?: string;
+  /** PNG sheet URL. */
+  url: string;
   lengthM: number;
 }
 
@@ -32,18 +31,18 @@ const metas = import.meta.glob('../assets/bikes/*/bike.json', { eager: true, imp
 const sheets = import.meta.glob('../assets/bikes/*/sheet.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const idOf = (path: string) => /bikes\/([^/]+)\//.exec(path)?.[1] ?? path;
 
-export const CLASSIC: BikeSkin = { id: 'classic', name: S.bikeClassic, lengthM: 2.0 };
+const DEFAULT_ID = 'classic';
 
-export const SKINS: BikeSkin[] = [
-  CLASSIC,
-  ...Object.entries(sheets)
-    .map(([path, url]) => {
-      const id = idOf(path);
-      const meta = Object.entries(metas).find(([p]) => idOf(p) === id)?.[1] ?? {};
-      return { id, name: meta.name ?? id, url, lengthM: meta.lengthM ?? 2.05 };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name)),
-];
+/** Every sheet, the default first, then by name. */
+export const SKINS: BikeSkin[] = Object.entries(sheets)
+  .map(([path, url]) => {
+    const id = idOf(path);
+    const meta = Object.entries(metas).find(([p]) => idOf(p) === id)?.[1] ?? {};
+    return { id, name: meta.name ?? id, url, lengthM: meta.lengthM ?? 2.05 };
+  })
+  .sort((a, b) => +(b.id === DEFAULT_ID) - +(a.id === DEFAULT_ID) || a.name.localeCompare(b.name));
+
+export const CLASSIC: BikeSkin = SKINS[0]!;
 
 export const skinById = (id: string) => SKINS.find((s) => s.id === id) ?? CLASSIC;
 
