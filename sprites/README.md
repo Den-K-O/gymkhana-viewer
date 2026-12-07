@@ -52,28 +52,52 @@ The importer splits the image into the 3 × 2 grid by proportion, so any size wo
 
 ## Master prompt
 
-Attach `template.png`, then paste this with `[BIKE]` and `[RIDER]` filled in from the lists below.
+Start a **new chat**, attach `template.png`, set the aspect ratio to **4:3**, and paste this with `[BIKE]`, `[RIDER]` and `[STYLE]` filled in from the lists below. There is a [filled-in example](#example) to copy.
 
-> Use the attached image as a strict layout template for a game sprite sheet. It has six panels in a 3 × 2 grid, each with a grey silhouette of a motorcycle and rider seen from directly above, nose pointing to the top of the image. Draw one finished sprite in each panel, replacing the grey silhouette.
+> Use the attached image as a strict layout template for a game sprite sheet: six panels in a 3 × 2 grid, each with a grey silhouette of a motorcycle and rider seen from directly above. Draw one finished sprite in each panel, in place of the silhouette. Output a 4:3 image with the same layout.
 >
-> **Subject:** [BIKE], ridden by [RIDER]. It is the same motorcycle and the same rider in all six panels: identical model, colours, livery, helmet design and proportions. Only the lean angle changes.
+> **The most important rule:** in all six panels the motorcycle points STRAIGHT UP, with the front tyre at the top, the rear tyre at the bottom, and both tyres on the dashed vertical line through the middle of the panel. Never rotate or angle the bike in the picture. The panels differ only in how far the bike LEANS (tilts sideways), never in which way it points.
 >
-> **View:** a true top-down, orthographic bird's-eye view, as if photographed by a drone directly overhead. No perspective and no tilt. We see the top of the helmet, the rider's shoulders and back, the tank, the seat, the top of both tyres, and the handlebar seen from above.
+> **Subject:** [BIKE], ridden by [RIDER]. It is the same motorcycle and the same rider in all six panels: identical model, colours, livery, helmet design and size.
 >
-> **Lean:** the panels show the motorcycle leaning to the rider's LEFT by 0°, 10°, 20° (top row, left to right) and 30°, 40°, 50° (bottom row). Follow the pose of the grey silhouette in each panel. Leaning is a sideways tilt, not a turn: never rotate the bike in the picture. In every panel it points straight up, with both tyres on the dashed vertical line. As the lean grows, everything above the ground slides further towards the left of the image, while the tyres stay close to the dashed vertical centre line. The rider hangs off to the left, more and more: hips moving off the left side of the seat, left knee sticking out, shoulders and helmet furthest to the left, arms reaching to the bars. The handlebar turns slightly to the left. At 40–50° the bike looks narrower from above and more of its right-hand side faces the camera. At 0° it is perfectly upright and symmetrical, with the rider sitting centred.
+> **View:** a true top-down, orthographic bird's-eye view, as if photographed by a drone directly overhead. No perspective. We see the top of the helmet, the rider's shoulders and back, the tank, the seat, the tops of both tyres and the handlebar from above.
 >
-> **Placement:** keep each motorcycle entirely inside its own panel. The front tyre touches the short upper line, the rear end touches the short lower line, and the bike is centred on the dashed vertical line. All six bikes are the same size.
+> **What leaning looks like from above:** the bike tilts towards its left side, as if falling over to the left. The tyres stay on the vertical centre line, while everything higher up (the handlebar, tank, seat and above all the rider) slides to the LEFT of the tyres, further with each panel. The more it leans, the more of the bike's right-hand side faces the camera (right engine cover, right footpeg, exhaust), and the shorter the handlebar looks. The rider never stays centred: they hang off to the left, with the hips off the left side of the seat, the left knee pointing out to the left, and the shoulders and helmet furthest left. The front wheel stays almost straight.
 >
-> **Background:** fill the whole image edge to edge with flat, pure magenta (#FF00FF). Use no gradient, no texture, no floor, no shadow, no vignette and no panel borders. Nothing in the sprites themselves is magenta or pink.
+> **Panel by panel** (top row left to right, then bottom row):
+> 1. 0°: perfectly upright and symmetrical, the rider sitting centred.
+> 2. 10° lean left: the helmet slightly left of the tank.
+> 3. 20°: the helmet beside the left edge of the tank, the hips starting to move left.
+> 4. 30°: the helmet clearly outside the bike on the left, the left knee out.
+> 5. 40°: the rider well off the left side, the helmet about one bike-width left of the tyres, the bike's right side clearly visible.
+> 6. 50°: maximum lean: the rider's body almost entirely left of the bike, the helmet about two bike-widths left of the tyres, the bike seen strongly from its right side.
+>
+> Follow the grey silhouette in each panel for these poses. Each panel must look clearly different from its neighbours.
+>
+> **Placement:** each motorcycle stays entirely inside its own panel. The front tyre touches the short upper line and the rear end the short lower line. All six are the same size.
+>
+> **Background:** fill the whole image edge to edge with flat, pure magenta (#FF00FF): no gradient, no texture, no floor, no shadow, no vignette, no panel borders. Nothing in the sprites is magenta or pink.
 >
 > **Style:** [STYLE]
 >
 > Do not draw the white guide lines, the grid, the labels or the grey silhouettes; they are only references. No text, no logos, no numbers, no watermark.
+>
+> Before finishing, check: every bike points straight up, none is rotated; the rider moves further left in every panel; same bike, same size; flat magenta background.
 
 **[STYLE]**, pick one:
 
 - *Illustrated (best at small sizes):* "clean, high-quality 2D game art in a modern top-down racing game style: bold readable shapes, crisp edges, flat colours with soft cel shading, light from the top left, a thin darker outline around the whole sprite."
 - *Realistic:* "a realistic, high-detail 3D render with studio lighting from directly above, accurate materials (painted plastic, rubber, brushed metal, textile riding suit) and sharp focus, isolated on the magenta background."
+
+### Example
+
+The bike and rider from the first try (the style worked well), ready to paste after the template is attached:
+
+- `[BIKE]` → a supermoto motorcycle in black and white with red and blue pinstripes: tall and slim, long flat seat, wide handlebars with black hand guards, high front mudguard, white number-plate side panels, black wheels
+- `[RIDER]` → a rider in a red and white textile riding suit with white shoulder and elbow panels, black gloves and a glossy red helmet with a dark visor
+- `[STYLE]` → the *Illustrated* line above
+
+Import it with `--length 2.15`.
 
 ## Bikes
 
