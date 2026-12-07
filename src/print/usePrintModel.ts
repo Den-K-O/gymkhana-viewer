@@ -1,5 +1,6 @@
 /** Everything the print pages need, derived from the track and the active path. */
 import { useMemo } from 'react';
+import { S } from '../app/strings';
 import type { Path } from '../geometry/types';
 import type { Track } from '../model/types';
 import { simulate } from '../sim/speed';
@@ -13,10 +14,10 @@ export function buildSheetContext(track: Track, path: Path, date = new Date()): 
   const hasRoute = path.turns.length > 0;
   const time = hasRoute ? simulate(path, track.params.sim).time : 0;
   const meta = [
-    `R ${track.params.turnRadius.toFixed(1)} m`,
-    `${track.cones.length} cones`,
-    ...(hasRoute ? [`${path.length.toFixed(0)} m`, `≈ ${time.toFixed(1)} s`] : []),
-    ...(track.params.fluidity > 0 ? [`fluidity ${track.params.fluidity.toFixed(2)}`] : []),
+    `R ${track.params.turnRadius.toFixed(1)} ${S.u.m}`,
+    S.sheet.cones(track.cones.length),
+    ...(hasRoute ? [`${path.length.toFixed(0)} ${S.u.m}`, `≈ ${time.toFixed(1)} ${S.u.s}`] : []),
+    ...(track.params.fluidity > 0 ? [S.sheet.fluidity(track.params.fluidity.toFixed(2))] : []),
   ];
   return {
     track,

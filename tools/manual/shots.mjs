@@ -1,10 +1,19 @@
 // Screenshots for the user manual (docs/manual/img/*.png), taken from the running app.
 // Usage: npm run build && npx vite preview --port 4173 &  node tools/manual/shots.mjs [url] [chromePath]
+// UI_LANG=uk takes them in Ukrainian, into docs/manual/img/uk/ (for MANUAL.uk.md).
+import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
 const url = process.argv[2] ?? 'http://localhost:4173/';
 const exe = process.argv[3] ?? process.env.CHROME ?? '/usr/bin/chromium-browser';
-const out = 'docs/manual/img';
+const lang = process.env.UI_LANG === 'uk' ? 'uk' : 'en';
+const out = lang === 'uk' ? 'docs/manual/img/uk' : 'docs/manual/img';
+/** UI text the script looks for (src/app/strings.*.ts). */
+const T = {
+  en: { riding: 'Riding', solving: 'Solving the fluid line' },
+  uk: { riding: 'Їзда', solving: 'Розрахунок плавної лінії' },
+}[lang];
+mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -15,7 +24,10 @@ page.on('pageerror', (e) => {
 });
 
 await page.goto(url);
-await page.evaluate(() => localStorage.clear());
+await page.evaluate((l) => {
+  localStorage.clear();
+  localStorage.setItem('gymkhana.lang', l);
+}, lang);
 await page.reload();
 await page.waitForSelector('svg.viewport');
 
@@ -23,12 +35,13 @@ const load = async (label) => {
   await page.locator('select.examples').selectOption({ label });
   await page.waitForTimeout(150);
 };
+const TABS = ['Layout', 'Route', 'Preview', 'Print'];
 const tab = async (name) => {
-  await page.locator('.tabs button', { hasText: name }).click();
+  await page.locator('.tabs button').nth(TABS.indexOf(name)).click();
   await page.waitForTimeout(150);
 };
 /** Wait until the fluid line is ready (or there is none to solve). */
-const fluidSettled = () => page.waitForFunction(() => !document.body.innerText.includes('Solving the fluid line'), null, { timeout: 15000 });
+const fluidSettled = () => page.waitForFunction((t) => !document.body.innerText.includes(t), T.solving, { timeout: 15000 });
 const coneAt = async (i) => {
   const b = await page.locator('svg.viewport circle.cone:not(.gate-cone)').nth(i).boundingBox();
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
@@ -46,6 +59,7 @@ async function callouts(spots) {
         left: [r.left - 26, r.top + r.height / 2 - 11],
         inside: [r.left + 24, r.top + 24],
         above: [r.left + 6, r.top - 26],
+        below: [r.left + r.width / 2 - 11, r.bottom + 4],
       }[where];
       const b = document.createElement('div');
       b.className = 'manual-callout';
@@ -84,7 +98,7 @@ await page.keyboard.press('f');
 const sections = page.locator('aside.panel > section.section');
 await sections.nth(0).evaluate((e) => e.setAttribute('data-shot', 'file'));
 await sections.nth(1).evaluate((e) => e.setAttribute('data-shot', 'mode'));
-await page.locator('aside.panel > section.section', { has: page.locator('h2', { hasText: 'Riding' }) }).evaluate((e) => e.setAttribute('data-shot', 'riding'));
+await page.locator('aside.panel > section.section', { has: page.locator('h2', { hasText: T.riding }) }).evaluate((e) => e.setAttribute('data-shot', 'riding'));
 await sections.last().evaluate((e) => e.setAttribute('data-shot', 'issues'));
 await callouts([
   ['.tabs', 1, 'right'],
@@ -94,7 +108,7 @@ await callouts([
   ['[data-shot=issues]', 5, 'right'],
   ['svg.viewport', 6, 'inside'],
   ['.statusbar', 7, 'above'],
-  ['.help-btn', 8, 'left'],
+  ['.help-btn', 8, 'below'],
 ]);
 await shot('overview.png');
 await clearCallouts();
@@ -111,7 +125,7 @@ await page.keyboard.press('Escape');
 await load('Shiso GP');
 await tab('Route');
 // Fluidity 0: no faint fluid line under the ghost, so the picture stays simple.
-await page.locator('aside.panel > section.section', { has: page.locator('h2', { hasText: 'Riding' }) }).locator('input[type=range]').nth(2).fill('0');
+await page.locator('aside.panel > section.section', { has: page.locator('h2', { hasText: T.riding }) }).locator('input[type=range]').nth(2).fill('0');
 await page.keyboard.press('f');
 await page.waitForTimeout(100);
 const [a, b, c] = [await coneAt(0), await coneAt(1), await coneAt(2)];

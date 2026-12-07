@@ -773,7 +773,7 @@ src/
   print/      paginate.ts (split + DP), renderPanel.tsx, pageLayout.tsx, export.ts
   editor/     Viewport.tsx (pan/zoom SVG), layers/, tools/ (layout, route), panels/
   anim/       Player.tsx, sprites.ts
-  app/        store.ts (zustand + undo), App.tsx, strings.ts (all UI text, English)
+  app/        store.ts (zustand + undo), App.tsx, strings.ts (UI text: strings.en.ts / strings.uk.ts), i18n.ts
 tools/        gen-sprites.ts
 tests/        geometry/, sim/, print/, fixtures/*.track.json
 ```
@@ -942,6 +942,8 @@ C (−4, 15), D (4, 15).
 canvas (**?** button, `?` or F1; Esc closes) and opens at the current mode's section. Its
 diagrams are drawn by `tools/manual/figures.tsx` with the geometry code, and its screenshots
 are taken by `tools/manual/shots.mjs`, so both can be regenerated when the app changes.
+A Ukrainian manual, `docs/manual/MANUAL.uk.md`, with its own figures and screenshots in
+`docs/manual/img/uk/`, is shown when the UI is in Ukrainian.
 
 Free pivots, repeat blocks and gate types are in v1 scope: M1 covers the geometry
 and M3 the UI.
@@ -974,9 +976,10 @@ layout (classes), UI localisation.
    placed, the route finishes in the start gate (§3).
 5. ~~More figures~~ Shiso and 15 other base figures are now in the catalogue. Pita GP
    is still missing.
-6. ~~UI language~~ Resolved (user): **English only** for v1, localisation later.
-   Cheap prep: keep UI strings in one `src/app/strings.ts` module. No i18n library
-   yet.
+6. ~~UI language~~ Resolved (user): English only for v1; **Ukrainian added** after M5.
+   No i18n library: `src/app/i18n.ts` picks the language once at start-up (saved choice,
+   else the browser's), switching saves it and reloads. Issues carry `args` so the UI
+   formats them in its language; the geometry's English `message` stays as the fallback.
 7. ~~Free pivots in print~~ Resolved (user): a "Show pivots" checkbox, off by
    default (§7.2).
 

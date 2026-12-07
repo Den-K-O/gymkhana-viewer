@@ -16,6 +16,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useEditor } from '../app/store';
+import { issueText } from '../app/issueText';
 import { S } from '../app/strings';
 import { gateFrame } from '../geometry/gate';
 import { buildPath } from '../geometry/route';
@@ -391,8 +392,8 @@ export function EditorCanvas({
   if (layout) hint = tool === 'placeFinish' ? S.hintPlaceFinish : S.hintLayout;
   else if (route) {
     const where = insertAt !== null ? `${S.insertingBefore(insertAt + 1)} · ` : '';
-    if (cand && ghost?.errs.length) hint = `⚠ ${ghost.errs[0]!.message}`;
-    else if (cand) hint = `${where}${S.clickToAdd(turnLabel(cand.track, cand.track.route.turns[cand.index]!), cand.lap)} · ${S.hintRouteKeys}`;
+    if (cand && ghost?.errs.length) hint = `⚠ ${issueText(ghost.errs[0]!)}`;
+    else if (cand) hint = `${where}${S.clickToAdd(turnLabel(cand.track, cand.track.route.turns[cand.index]!, S.dirShort), cand.lap)} · ${S.hintRouteKeys}`;
     else hint = `${where}${S.hintRoute}`;
   }
 
@@ -474,9 +475,9 @@ export function EditorCanvas({
         <ScaleBar view={view} w={size.w} h={size.h} />
       </svg>
       <div className="statusbar">
-        <span>{cursor ? `x ${cursor.x.toFixed(2)}  y ${cursor.y.toFixed(2)} m` : ' '}</span>
-        <span>{`${view.zoom.toFixed(1)} px/m`}</span>
-        <span>{track.params.grid.snap ? `${S.snap} ${track.params.grid.step} m` : S.snapOff}</span>
+        <span>{cursor ? `x ${cursor.x.toFixed(2)}  y ${cursor.y.toFixed(2)} ${S.u.m}` : ' '}</span>
+        <span>{`${view.zoom.toFixed(1)} ${S.u.pxm}`}</span>
+        <span>{track.params.grid.snap ? `${S.snap} ${track.params.grid.step} ${S.u.m}` : S.snapOff}</span>
         <span className={ghost?.errs.length ? 'hint warn' : 'hint'}>{hint}</span>
       </div>
     </div>

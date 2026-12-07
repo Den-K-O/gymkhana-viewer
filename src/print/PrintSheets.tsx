@@ -4,6 +4,7 @@
  * to PNG on its own.
  */
 import type { ReactNode } from 'react';
+import { S } from '../app/strings';
 import { gateCones, gateToWorld } from '../geometry/gate';
 import { sampleAt, segOffsets } from '../geometry/sample';
 import { slicePath } from '../geometry/slice';
@@ -183,7 +184,7 @@ export function PanelArt({ ctx, panel, index, box }: { ctx: SheetContext; panel:
                 strokeWidth={0.35}
                 onClick={() => ctx.onToggleBreak!(c)}
               >
-                <title>{on ? 'Remove this break' : 'Break the panel here'}</title>
+                <title>{on ? S.sheet.breakRemove : S.sheet.breakAdd}</title>
               </circle>
             );
           })}
@@ -200,7 +201,7 @@ function ScaleBarArt({ x, y, k }: { x: number; y: number; k: number }) {
       <line x1={x} y1={y - 1} x2={x} y2={y + 1} />
       <line x1={x + w} y1={y - 1} x2={x + w} y2={y + 1} />
       <text x={x + w + 1.5} y={y + 1} fontSize={2.6} stroke="none" fill="#1d1d1f" fontFamily={FONT}>
-        {len} m
+        {len} {S.u.m}
       </text>
     </g>
   );
@@ -220,7 +221,7 @@ function Frame({ ctx, pageNo, pageCount, k, children }: { ctx: SheetContext; pag
       {children}
       <ScaleBarArt x={MARGIN} y={h - MARGIN - FOOTER / 2 + 1} k={k} />
       <text x={w - MARGIN} y={h - MARGIN - FOOTER / 2 + 2} fontSize={2.8} textAnchor="end" fill="#868e96" fontFamily={FONT}>
-        {`Page ${pageNo}/${pageCount}`}
+        {S.sheet.page(pageNo, pageCount)}
       </text>
     </>
   );
@@ -258,11 +259,11 @@ function SetupSheet({ ctx, pageNo, pageCount }: { ctx: SheetContext; pageNo: num
   const rowH = Math.min(5, (table.h - 14) / Math.max(1, rows.length + 1));
   const fs = Math.min(3, rowH * 0.7);
   const colX = [0, 0.18, 0.38, 0.6, 0.82].map((f) => table.x + f * table.w);
-  const head = ['Cone', 'x (m)', 'y (m)', 'Dist (m)', 'Bearing'];
+  const head = S.sheet.head;
   return (
     <Frame ctx={ctx} pageNo={pageNo} pageCount={pageCount} k={fit.k}>
       <text x={MARGIN} y={MARGIN + 11} fontSize={3} fill="#495057" fontFamily={FONT}>
-        Setup sheet
+        {S.sheet.setup}
       </text>
       <World fit={fit}>{lines}</World>
       <LayoutArt track={ctx.track} fit={fit} />
@@ -282,9 +283,11 @@ function SetupSheet({ ctx, pageNo, pageCount }: { ctx: SheetContext; pageNo: num
             </text>
           ));
         })}
-        <text x={table.x} y={table.y + rowH * (rows.length + 2) + 5} fontSize={2.5} fill="#495057">
-          Distance and bearing from the middle of the start gate&apos;s front edge; 0° = straight down the course, + = to the right.
-        </text>
+        {S.sheet.note.split('; ').map((line, i, all) => (
+          <text key={i} x={table.x} y={table.y + rowH * (rows.length + 2) + 5 + i * 3.4} fontSize={2.5} fill="#495057">
+            {line + (i < all.length - 1 ? ';' : '')}
+          </text>
+        ))}
       </g>
     </Frame>
   );

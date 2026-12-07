@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MODE_SECTION } from '../../src/help/HelpView';
+import { MODE_SECTIONS } from '../../src/help/HelpView';
 import { parseInline, parseMarkdown, slug, toc, type Block } from '../../src/help/markdown';
 
 describe('markdown parser', () => {
@@ -63,13 +63,16 @@ describe('markdown parser', () => {
   });
 });
 
-describe('the user manual', () => {
-  const src = readFileSync('docs/manual/MANUAL.md', 'utf8');
+describe.each([
+  ['en', 'MANUAL.md'],
+  ['uk', 'MANUAL.uk.md'],
+] as const)('the user manual (%s)', (lang, file) => {
+  const src = readFileSync(`docs/manual/${file}`, 'utf8');
   const blocks = parseMarkdown(src);
   const ids = new Set(blocks.flatMap((b) => (b.t === 'h' ? [b.id] : [])));
 
   it('has a section for every mode', () => {
-    for (const id of Object.values(MODE_SECTION)) expect(ids, id).toContain(id);
+    for (const id of Object.values(MODE_SECTIONS[lang])) expect(ids, id).toContain(id);
   });
 
   it('has no broken in-page links', () => {
@@ -91,4 +94,12 @@ describe('the user manual', () => {
     const t = toc(blocks);
     expect(t.filter((e) => e.level === 2).length).toBeGreaterThan(8);
   });
+});
+
+it('the Ukrainian manual has the same sections and images as the English one', () => {
+  const read = (f: string) => parseMarkdown(readFileSync(`docs/manual/${f}`, 'utf8'));
+  const [en, uk] = [read('MANUAL.md'), read('MANUAL.uk.md')];
+  const outline = (b: Block[]) => b.flatMap((x) => (x.t === 'h' ? [`h${x.level}`] : x.t === 'img' ? [x.src.replace('img/uk/', 'img/')] : []));
+  expect(outline(uk)).toEqual(outline(en));
+  for (const b of uk) if (b.t === 'img') expect(b.src, b.src).toMatch(/^img\/uk\//);
 });

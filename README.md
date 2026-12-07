@@ -4,7 +4,7 @@ Browser app for designing moto-gymkhana courses: place cones and gates, build th
 line by choosing which side of each cone to pass, preview the run as a top-down
 animation, and print the course as a sequence of readable panels.
 
-- **User manual: [docs/manual/MANUAL.md](docs/manual/MANUAL.md)** (also in the app: press `?` or F1)
+- **User manual: [docs/manual/MANUAL.md](docs/manual/MANUAL.md)**, in Ukrainian [docs/manual/MANUAL.uk.md](docs/manual/MANUAL.uk.md) (also in the app: press `?` or F1)
 - Specification: [docs/SPEC.md](docs/SPEC.md)
 - Bike sprites from an image model (template, prompts, importer): [sprites/README.md](sprites/README.md)
 - Reference material (regulations, base-figure schemes, layouts): [docs/reference/](docs/reference/README.md)
@@ -25,9 +25,18 @@ npm run smoke    # browser smoke test against `npm run preview` (needs Chromium;
 The manual's pictures are generated, so they follow the app:
 
 ```sh
-npm run manual:figures                     # diagrams (docs/manual/img/*.svg) from the geometry code
+npm run manual:figures                     # diagrams (docs/manual/img/*.svg, img/uk/*.svg) from the geometry code
 npm run manual:shots -- http://localhost:4173/  # screenshots, against `npm run preview`
+UI_LANG=uk npm run manual:shots -- http://localhost:4173/  # the Ukrainian ones, into img/uk/
 ```
+
+## Languages
+
+The UI is in English and Ukrainian (the selector next to the title; the default follows the
+browser). Text lives in `src/app/strings.en.ts` and `src/app/strings.uk.ts`, which must have
+the same shape (a test checks it); issue messages are formatted from their `args` by
+`src/app/issueText.ts`. A change to the manual goes into both `MANUAL.md` and `MANUAL.uk.md`,
+with the same sections and pictures (also checked).
 
 ## Layout
 
@@ -35,10 +44,10 @@ npm run manual:shots -- http://localhost:4173/  # screenshots, against `npm run 
 src/geometry/   pure path geometry: tangents, graze apex solver, validation, sampling
 src/model/      track data model, defaults, base-figure fixtures
 src/editor/     SVG canvas (pan/zoom, hit-testing, drag), drawing layers, side panels
-src/app/        app shell, editor store (undo/redo), persistence, UI strings
+src/app/        app shell, editor store (undo/redo), persistence, UI strings (en, uk)
 src/sim/        speed profile (lean, roll-rate, accel/brake limits)
 src/preview/    animation: sprite, playback, HUD, overlay
-src/help/       in-app user manual (renders docs/manual/MANUAL.md)
+src/help/       in-app user manual (renders docs/manual/MANUAL.md or MANUAL.uk.md)
 src/assets/     bike sprite sheets (classic: npm run sprites:bike)
 tools/          sprite generator, browser smoke test, manual figures and screenshots
 tests/          Vitest suites (SPEC §9)
@@ -57,6 +66,7 @@ docs/           user manual, spec and reference material
 | M4b fluidity solver (worker, continuation, FL tests) | done |
 | M5 print / export (panels, pages, setup sheet, SVG/PNG, browser print) | done |
 | User manual (in-app help, generated figures and screenshots) | done |
+| Ukrainian UI and manual | done |
 | M6 polish | next |
 
 Layout mode works: click to add cones (grid snap, Alt to bypass), drag cones and gates,

@@ -29,6 +29,8 @@ export interface Issue {
   /** Index into Path.segs. */
   seg?: number;
   coneId?: string;
+  /** Numbers and names for the localised text (src/app/issueText.ts); `message` is English. */
+  args?: Record<string, number | string>;
 }
 
 /** A turn after repeat expansion and lap merging, with its resolved centre. */

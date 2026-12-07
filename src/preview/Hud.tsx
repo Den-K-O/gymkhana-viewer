@@ -17,17 +17,17 @@ export function Hud({ path, sim }: { path: Path; sim: SimResult }) {
       <div>
         <span>{S.hudTime}</span>
         <b>
-          {Math.min(time, sim.time).toFixed(2)} / {sim.time.toFixed(2)} s
+          {Math.min(time, sim.time).toFixed(2)} / {sim.time.toFixed(2)} {S.u.s}
         </b>
       </div>
       <div>
         <span>{S.hudSpeed}</span>
-        <b>{(st.v * 3.6).toFixed(1)} km/h</b>
+        <b>{(st.v * 3.6).toFixed(1)} {S.u.kmh}</b>
       </div>
       <div>
         <span>{S.hudLean}</span>
         <b>
-          {Math.abs(lean).toFixed(0)}° {lean > 0.5 ? 'L' : lean < -0.5 ? 'R' : ''}
+          {Math.abs(lean).toFixed(0)}° {lean > 0.5 ? S.dirShort.L : lean < -0.5 ? S.dirShort.R : ''}
         </b>
       </div>
       <div>

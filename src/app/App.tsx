@@ -21,6 +21,7 @@ import { deleteCone, removeFinish, setParams } from "../model/ops";
 import { deleteTurns, flipTurn, toggleCentre } from "../model/routeOps";
 import { restoreTrack, startAutosave } from "./persist";
 import { useEditor, type Mode } from "./store";
+import { LANG, LANGS, setLang, type Lang } from "./i18n";
 import { S } from "./strings";
 
 const HelpView = lazy(() => import("../help/HelpView"));
@@ -149,6 +150,13 @@ export function App() {
       <aside className="panel">
         <h1>
           {S.appTitle}
+          <select className="lang-select" value={LANG} title={S.language} aria-label={S.language} onChange={(e) => setLang(e.target.value as Lang)}>
+            {LANGS.map((l) => (
+              <option key={l.id} value={l.id} title={l.name}>
+                {l.short}
+              </option>
+            ))}
+          </select>
           <button
             className={`help-btn${helpOpen ? " on" : ""}`}
             title={S.help.button}

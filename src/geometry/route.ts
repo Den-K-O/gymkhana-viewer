@@ -61,7 +61,7 @@ export function expandTurns(track: Track, issues: Issue[]): ResolvedTurn[] {
       mode = 'pivot';
     }
     if (!anchor) {
-      issues.push({ code: 'MISSING_REF', severity: 'error', message: `Turn ${idx + 1} refers to a missing cone or pivot.` });
+      issues.push({ code: 'MISSING_REF', severity: 'error', args: { n: idx + 1 }, message: `Turn ${idx + 1} refers to a missing cone or pivot.` });
       continue;
     }
     const prev = out[out.length - 1];
@@ -312,7 +312,7 @@ function resolveGraze(
       for (const k of drop) {
         turns[k]!.mode = 'cone';
         const why = loops.length ? 'a loop this long cannot graze here' : 'the graze line does not bend round this cone';
-        issues.push({ code: 'GRAZE_FALLBACK', severity: 'warn', turn: k, message: `Turn ${k + 1}: ${why}; using the cone as centre.` });
+        issues.push({ code: 'GRAZE_FALLBACK', severity: 'warn', turn: k, args: { why: loops.length ? 'loop' : 'bend' }, message: `Turn ${k + 1}: ${why}; using the cone as centre.` });
       }
       resolveGraze(turns, R, c, start, finish, closed, issues, held, clear);
       return;
@@ -322,7 +322,7 @@ function resolveGraze(
   if (!ok) {
     idx.forEach((k) => {
       turns[k]!.mode = 'cone';
-      issues.push({ code: 'GRAZE_FALLBACK', severity: 'warn', turn: k, message: `Turn ${k + 1}: graze line did not converge; using the cone as centre.` });
+      issues.push({ code: 'GRAZE_FALLBACK', severity: 'warn', turn: k, args: { why: 'converge' }, message: `Turn ${k + 1}: graze line did not converge; using the cone as centre.` });
     });
   }
   turns.forEach((t, k) => {
@@ -504,6 +504,7 @@ function reportWidened(turns: ResolvedTurn[], c: number, issues: Issue[]): void 
         code: 'GRAZE_WIDENED',
         severity: 'info',
         turn: k,
+        args: { g: t.graze, c },
         message: `Turn ${k + 1}: grazing ${t.graze.toFixed(2)} m from the cone (not ${c.toFixed(2)}) so the line connects.`,
       });
   });
@@ -595,6 +596,7 @@ export function buildPath(track: Track, opts: BuildOptions = {}): Path {
             severity: 'error',
             turn: k,
             seg: segs.length,
+            args: { from: ((k - 1 + n) % n) + 1, to: k + 1 },
             message: `No line from turn ${((k - 1 + n) % n) + 1} to turn ${k + 1}: opposite turns on centres closer than 2R. Flip a side or reduce R.`,
           });
       }

@@ -28,8 +28,8 @@ export function FilePanel() {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
       </label>
-      <div className="row">
-        <button onClick={() => confirmReplace(S.confirmNew) && st().load(emptyTrack())}>{S.newTrack}</button>
+      <div className="row file-row">
+        <button onClick={() => confirmReplace(S.confirmNew) && st().load(emptyTrack(S.untitled))}>{S.newTrack}</button>
         <button onClick={() => fileInput.current?.click()}>{S.open}</button>
         <button onClick={() => downloadText(trackFileName(track), serializeTrack(track))}>{S.save}</button>
         <span className="spacer" />

@@ -4,6 +4,7 @@ import type { ArcSeg, Path, ResolvedTurn } from '../geometry/types';
 import { add, fromAngle, norm, scale, sub, type Vec } from '../geometry/vec';
 import type { GateKey } from '../model/ops';
 import type { Gate, Track } from '../model/types';
+import { S } from '../app/strings';
 import { rotateHandle } from './hitTest';
 import { segsToD } from './svgPath';
 import type { Bounds, View } from './useView';
@@ -220,7 +221,7 @@ export function ScaleBar({ view, w, h }: { view: View; w: number; h: number }) {
       <line x1={x0} y1={y0 - 4 * px} x2={x0} y2={y0 + 4 * px} />
       <line x1={x0 + nice} y1={y0 - 4 * px} x2={x0 + nice} y2={y0 + 4 * px} />
       <text x={x0 + nice / 2} y={y0 - 6 * px} fontSize={12 * px} textAnchor="middle">
-        {nice} m
+        {nice} {S.u.m}
       </text>
     </g>
   );

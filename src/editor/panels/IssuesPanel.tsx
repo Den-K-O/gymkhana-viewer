@@ -1,3 +1,4 @@
+import { issueText } from '../../app/issueText';
 import { S } from '../../app/strings';
 import type { Path } from '../../geometry/types';
 
@@ -22,7 +23,7 @@ export function IssuesPanel({ path, hasRoute }: { path: Path; hasRoute: boolean 
         <ul className="issues">
           {path.issues.map((iss, i) => (
             <li key={i} className={iss.severity}>
-              <code>{iss.code}</code> {iss.message}
+              <code>{iss.code}</code> {issueText(iss)}
             </li>
           ))}
         </ul>

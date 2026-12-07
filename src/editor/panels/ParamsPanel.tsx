@@ -30,7 +30,7 @@ export function ParamsPanel({ fluid }: { fluid?: { status: FluidStatus; ms?: num
       <h2>{S.params}</h2>
       <label className="field">
         <span>
-          {S.radius}: <b>{p.turnRadius.toFixed(1)} m</b>
+          {S.radius}: <b>{p.turnRadius.toFixed(1)} {S.u.m}</b>
         </span>
         <Slider min={1} max={6} step={0.1} value={p.turnRadius} onChange={(v) => set({ turnRadius: v })} />
       </label>
@@ -43,7 +43,7 @@ export function ParamsPanel({ fluid }: { fluid?: { status: FluidStatus; ms?: num
       </div>
       <label className="field">
         <span>
-          {S.clearance}: <b>{p.coneClearance.toFixed(2)} m</b>
+          {S.clearance}: <b>{p.coneClearance.toFixed(2)} {S.u.m}</b>
         </span>
         <Slider min={0.3} max={1} step={0.05} value={p.coneClearance} onChange={(v) => set({ coneClearance: v })} />
       </label>
@@ -78,7 +78,7 @@ export function ParamsPanel({ fluid }: { fluid?: { status: FluidStatus; ms?: num
         <select value={p.grid.step} onChange={(e) => set({ grid: { ...p.grid, step: +e.target.value } })} title={S.gridStep}>
           {[0.1, 0.25, 0.5, 1].map((v) => (
             <option key={v} value={v}>
-              {v} m
+              {v} {S.u.m}
             </option>
           ))}
         </select>

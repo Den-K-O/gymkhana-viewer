@@ -315,6 +315,26 @@ check('the ? button opens it', await eventually(async () => (await page.locator(
 await page.keyboard.press('F1');
 check('F1 closes it', await eventually(async () => (await page.locator('.help').count()) === 0));
 
+// ---- Language: Ukrainian UI and manual, then back ----
+const trackName = await page.getByLabel('Track name').inputValue();
+await Promise.all([page.waitForEvent('load'), page.locator('.lang-select').selectOption('uk')]);
+check('Ukrainian UI after switching', await eventually(async () => (await page.locator('.tabs button').first().innerText()) === 'Траса', 5000));
+check('the track survives the switch', (await page.getByLabel('Назва траси').inputValue()) === trackName, trackName);
+await page.keyboard.press('F1');
+check('Ukrainian manual', await eventually(async () => (await page.locator('.help .manual h1').first().innerText().catch(() => '')).startsWith('Конструктор'), 5000));
+check('its section for the mode is current', await eventually(async () => (await page.locator('.help-toc li.on').innerText().catch(() => '')) === 'Режим «Траса»'));
+check(
+  'Ukrainian figures load',
+  await eventually(
+    () => page.evaluate(() => [...document.querySelectorAll('.help .manual img')].some((img) => /[а-яієї]/i.test(img.alt) && img.complete && img.naturalWidth > 0)),
+    5000,
+  ),
+);
+await page.screenshot({ path: `${shots}/smoke-help-uk.png` });
+await page.keyboard.press('Escape');
+await Promise.all([page.waitForEvent('load'), page.locator('.lang-select').selectOption('en')]);
+check('back to English', await eventually(async () => (await page.locator('.tabs button').first().innerText()) === 'Layout', 5000));
+
 check('no page errors', errors.length === 0, errors.join(' | '));
 await browser.close();
 process.exit(failed ? 1 : 0);

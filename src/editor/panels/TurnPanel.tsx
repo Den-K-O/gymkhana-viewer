@@ -80,7 +80,7 @@ export function TurnPanel({ path }: { path: Path }) {
                 }}
               >
                 <span className="num">{i + 1}.</span>
-                <span className="label">{turnLabel(track, t)}</span>
+                <span className="label">{turnLabel(track, t, S.dirShort)}</span>
                 {worst.get(i) && <span className={`mark ${worst.get(i)}`}>●</span>}
                 {rep?.from === i && <span className="badge">{S.repeatOf(rep.times)}</span>}
               </li>,
@@ -106,7 +106,7 @@ function TurnEditor({ index }: { index: number }) {
   return (
     <div className="editor">
       <h3>
-        {S.turn(index + 1)}: {turnLabel(track, t)}
+        {S.turn(index + 1)}: {turnLabel(track, t, S.dirShort)}
         {!isCone && <span className="muted"> · {S.pivotTurn}</span>}
       </h3>
       <div className="row">

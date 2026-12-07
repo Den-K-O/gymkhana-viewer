@@ -62,6 +62,7 @@ export function validatePath(track: Track, path: Path): void {
           severity: 'warn',
           seg: i,
           coneId: cone.id,
+          args: { d, cone: cone.label ?? cone.id, c },
           message: `Path passes ${d.toFixed(2)} m from cone ${cone.label ?? cone.id} (clearance ${c} m).`,
         });
         break;
@@ -70,7 +71,7 @@ export function validatePath(track: Track, path: Path): void {
   }
 
   if (p.turnRadius < p.bikeMinRadius)
-    issues.push({ code: 'R_BELOW_BIKE_MIN', severity: 'info', message: `R ${p.turnRadius} m is below the bike's minimum radius ${p.bikeMinRadius} m.` });
+    issues.push({ code: 'R_BELOW_BIKE_MIN', severity: 'info', args: { r: p.turnRadius, min: p.bikeMinRadius }, message: `R ${p.turnRadius} m is below the bike's minimum radius ${p.bikeMinRadius} m.` });
 
   // Course size, measured in the start gate's frame.
   const f = gateFrame(track.start);
@@ -85,7 +86,7 @@ export function validatePath(track: Track, path: Path): void {
     const w = Math.max(...xs) - Math.min(...xs);
     const l = Math.max(...ys) - Math.min(...ys);
     if (w >= COURSE_MAX_WIDTH || l >= COURSE_MAX_LENGTH)
-      issues.push({ code: 'OUT_OF_BOUNDS', severity: 'info', message: `Course is ${w.toFixed(1)} × ${l.toFixed(1)} m (International GP limit < ${COURSE_MAX_WIDTH} × ${COURSE_MAX_LENGTH} m).` });
+      issues.push({ code: 'OUT_OF_BOUNDS', severity: 'info', args: { w, l, maxW: COURSE_MAX_WIDTH, maxL: COURSE_MAX_LENGTH }, message: `Course is ${w.toFixed(1)} × ${l.toFixed(1)} m (International GP limit < ${COURSE_MAX_WIDTH} × ${COURSE_MAX_LENGTH} m).` });
   }
 
   if (path.closed || path.segs.length === 0) return;
@@ -96,7 +97,7 @@ export function validatePath(track: Track, path: Path): void {
   const dir0 = first.kind === 'line' ? first.dir : { x: -Math.sin(first.a0) * first.s, y: Math.cos(first.a0) * first.s };
   const kink = (Math.acos(Math.max(-1, Math.min(1, dot(dir0, start.axis)))) * 180) / Math.PI;
   if (kink > START_KINK_DEG)
-    issues.push({ code: 'START_KINK', severity: 'warn', seg: 0, message: `The start line leaves the gate ${kink.toFixed(0)}° off its axis.` });
+    issues.push({ code: 'START_KINK', severity: 'warn', seg: 0, args: { deg: kink }, message: `The start line leaves the gate ${kink.toFixed(0)}° off its axis.` });
 
   const poly = polyline(path, 0.05);
   if (!crossesOpening(poly, start, false))

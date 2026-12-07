@@ -95,11 +95,11 @@ export function PreviewPanel({ sim }: { sim: SimResult | null }) {
       </label>
       <div className="row2">
         <NumberField label={S.maxLean} unit="°" step={1} digits={0} min={15} max={65} value={p.maxLeanDeg} onCommit={(v) => setSim({ maxLeanDeg: v })} />
-        <NumberField label={S.leanRate} unit="°/s" step={10} digits={0} min={30} max={720} value={p.leanRateDeg} onCommit={(v) => setSim({ leanRateDeg: v })} />
-        <NumberField label={S.accel} unit="m/s²" step={0.5} digits={1} min={0.5} max={15} value={p.accel} onCommit={(v) => setSim({ accel: v })} />
-        <NumberField label={S.brake} unit="m/s²" step={0.5} digits={1} min={0.5} max={15} value={p.brake} onCommit={(v) => setSim({ brake: v })} />
-        <NumberField label={S.vMax} unit="m/s" step={0.5} digits={1} min={2} max={40} value={p.vMax} onCommit={(v) => setSim({ vMax: v })} />
-        <NumberField label={S.minTransition} unit="m" step={0.05} digits={2} min={0.05} max={3} value={p.minTransition} onCommit={(v) => setSim({ minTransition: v })} />
+        <NumberField label={S.leanRate} unit={S.u.degS} step={10} digits={0} min={30} max={720} value={p.leanRateDeg} onCommit={(v) => setSim({ leanRateDeg: v })} />
+        <NumberField label={S.accel} unit={S.u.ms2} step={0.5} digits={1} min={0.5} max={15} value={p.accel} onCommit={(v) => setSim({ accel: v })} />
+        <NumberField label={S.brake} unit={S.u.ms2} step={0.5} digits={1} min={0.5} max={15} value={p.brake} onCommit={(v) => setSim({ brake: v })} />
+        <NumberField label={S.vMax} unit={S.u.ms} step={0.5} digits={1} min={2} max={40} value={p.vMax} onCommit={(v) => setSim({ vMax: v })} />
+        <NumberField label={S.minTransition} unit={S.u.m} step={0.05} digits={2} min={0.05} max={3} value={p.minTransition} onCommit={(v) => setSim({ minTransition: v })} />
       </div>
     </section>
   );

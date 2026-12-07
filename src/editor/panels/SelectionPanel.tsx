@@ -65,8 +65,8 @@ function ConeEditor({ cone }: { cone: Cone }) {
         />
       </label>
       <div className="row2">
-        <NumberField label="x" unit="m" value={cone.x} onCommit={(x) => st().apply((t) => updateCone(t, cone.id, { x }))} />
-        <NumberField label="y" unit="m" value={cone.y} onCommit={(y) => st().apply((t) => updateCone(t, cone.id, { y }))} />
+        <NumberField label="x" unit={S.u.m} value={cone.x} onCommit={(x) => st().apply((t) => updateCone(t, cone.id, { x }))} />
+        <NumberField label="y" unit={S.u.m} value={cone.y} onCommit={(y) => st().apply((t) => updateCone(t, cone.id, { y }))} />
       </div>
       <label className="field">
         <span>{S.relativeTo}</span>
@@ -83,13 +83,13 @@ function ConeEditor({ cone }: { cone: Cone }) {
         <div className="row2">
           <NumberField
             label="Δx"
-            unit="m"
+            unit={S.u.m}
             value={cone.x - ref.x}
             onCommit={(dx) => st().apply((t) => placeRelative(t, cone.id, ref.id, dx, cone.y - ref.y))}
           />
           <NumberField
             label="Δy"
-            unit="m"
+            unit={S.u.m}
             value={cone.y - ref.y}
             onCommit={(dy) => st().apply((t) => placeRelative(t, cone.id, ref.id, cone.x - ref.x, dy))}
           />
@@ -129,12 +129,12 @@ function GateEditor({ gate, gateKey, hasFinish }: { gate: Gate; gateKey: GateKey
         </select>
       </label>
       <div className="row2">
-        <NumberField label={S.width} unit="m" min={0.5} max={20} value={gate.width} onCommit={(width) => set({ width })} />
-        {gate.type !== 'line2' && <NumberField label={S.depth} unit="m" min={0.5} max={20} value={gate.depth} onCommit={(depth) => set({ depth })} />}
+        <NumberField label={S.width} unit={S.u.m} min={0.5} max={20} value={gate.width} onCommit={(width) => set({ width })} />
+        {gate.type !== 'line2' && <NumberField label={S.depth} unit={S.u.m} min={0.5} max={20} value={gate.depth} onCommit={(depth) => set({ depth })} />}
       </div>
       <div className="row2">
-        <NumberField label="x" unit="m" value={gate.x} onCommit={(x) => set({ x })} />
-        <NumberField label="y" unit="m" value={gate.y} onCommit={(y) => set({ y })} />
+        <NumberField label="x" unit={S.u.m} value={gate.x} onCommit={(x) => set({ x })} />
+        <NumberField label="y" unit={S.u.m} value={gate.y} onCommit={(y) => set({ y })} />
       </div>
       <NumberField label={S.rotation} unit="°" step={15} digits={1} value={toUiDeg(gate.rotation)} onCommit={(d) => set({ rotation: fromUiDeg(d) })} />
       {gate.type === 'box6-lanes' && gateKey === 'start' && (

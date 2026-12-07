@@ -1,0 +1,218 @@
+/** English UI text. strings.uk.ts has the same shape (the Strings type); strings.ts picks one. */
+import type { IssueCode } from '../geometry/types';
+
+/** An issue's args (geometry/types.ts Issue.args) plus `turn`, the 1-based turn number. */
+export type IssueArgs = Record<string, number | string | undefined>;
+const n = (v: unknown, d = 2) => Number(v).toFixed(d);
+
+export const en = {
+  appTitle: 'Gymkhana Track Builder',
+
+  help: {
+    button: 'Help and user manual (? or F1)',
+    title: 'User manual',
+    close: 'Close (Esc)',
+    keys: '? or F1 opens and closes the manual · Esc closes it',
+  },
+
+  // File
+  trackName: 'Track name',
+  newTrack: 'New',
+  open: 'Open…',
+  save: 'Save',
+  examples: 'Load example…',
+  confirmNew: 'Start a new empty track? (The current one stays in undo until you reload.)',
+  confirmReplace: 'Replace the current track?',
+  openFailed: (msg: string) => `Could not open this file: ${msg}`,
+
+  // Modes
+  modes: { layout: 'Layout', route: 'Route', preview: 'Preview', print: 'Print' },
+  modeSoon: { route: 'Route editing arrives in M3', preview: 'Animation arrives in M4' } as Record<string, string>,
+
+  print: {
+    title: 'Pages',
+    paper: 'Paper size',
+    orientation: 'Orientation',
+    landscape: 'Landscape',
+    portrait: 'Portrait',
+    perPage: 'Panels per page',
+    perPageN: (n: number) => `${n} per page`,
+    bw: 'B&W friendly (line styles)',
+    context: 'Earlier route in grey',
+    showPivots: 'Show pivots',
+    setupSheet: 'Setup sheet first',
+    panels: (n: number) => `Panels (${n})`,
+    panelRow: (turns: number, crossings: number, overdraw: number) =>
+      `${turns} turn${turns === 1 ? '' : 's'} · ${crossings} crossing${crossings === 1 ? '' : 's'} · ${overdraw.toFixed(1)} m overlap`,
+    autoHint: 'Split automatically. Click a dot on the route to add or remove a break.',
+    manualHint: 'Manual breaks (saved with the track). Click a dot to add or remove one.',
+    auto: 'Back to automatic',
+    output: 'Output',
+    print: 'Print…',
+    pngStrip: 'PNG strip',
+    pngEach: 'PNG per panel',
+    working: 'Rendering…',
+    pdfHint: 'For a PDF, choose "Save as PDF" in the print dialog.',
+    noRoute: 'Add a route to print panels.',
+  },
+
+  // Params
+  params: 'Riding',
+  radius: 'Turn radius R',
+  clearance: 'Cone clearance c',
+  centreMode: 'Turn centre',
+  centreGraze: 'Graze (centre inward)',
+  centreCone: 'On the cone',
+  fluidity: 'Fluidity',
+  fluidityEnds: ['Geometric', 'Fluid'] as readonly [string, string],
+  fluidSolving: 'Solving the fluid line…',
+  fluidReady: (ms: number) => `Fluid line ready (${ms < 20 ? 'cached' : `${Math.round(ms)} ms`}).`,
+  fluidFailed: 'The fluid line could not be solved; the geometric line is shown.',
+  fluidRouteHint: 'Route editing uses the geometric line; the fluid line is shown faintly.',
+  preset: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
+  grid: 'Grid',
+  gridStep: 'Snap step',
+  snapToGrid: 'Snap to grid',
+
+  // Selection
+  selection: 'Selection',
+  nothingSelected: 'Click empty space to add a cone. Click a cone or gate to select it.',
+  cone: 'Cone',
+  label: 'Label',
+  relativeTo: 'Relative to',
+  relativeNone: '— absolute —',
+  deleteCone: 'Delete cone',
+  turnsUsing: (n: number) => `Used by ${n} turn${n === 1 ? '' : 's'} (deleting removes them).`,
+  startGate: 'Start gate',
+  finishGate: 'Finish gate',
+  startFinishGate: 'Start / finish gate',
+  gateType: 'Type',
+  gateTypes: { box4: 'Box (4 cones)', 'box6-lanes': 'Box with S/G lanes (6 cones)', line2: 'Line (2 cones)' },
+  width: 'Width',
+  depth: 'Depth',
+  rotation: 'Rotation',
+  startLane: 'Start lane',
+  lanes: { left: 'Left', right: 'Right' },
+  placeFinish: 'Place finish gate',
+  removeFinish: 'Remove finish gate',
+  finishDefault: 'No finish gate placed: the route finishes in the start gate.',
+
+  // Issues
+  length: 'Path length',
+  issues: 'Issues',
+  noIssues: 'No issues',
+  noRoute: 'No route yet. Switch to Route (2) and click near cones to build it.',
+
+  // Canvas
+  snap: 'snap',
+  snapOff: 'snap off',
+  hintLayout: 'Click: add cone · Drag: move · Alt: no snap · Del: delete · Space/drag empty: pan · F: fit',
+  hintPlaceFinish: 'Click where the finish gate goes · Esc: cancel',
+  hintView: 'Drag: pan · Wheel: zoom · F: fit',
+
+  // Route
+  route: 'Route',
+  turns: 'Turns',
+  routeEmpty: 'Click near a cone, on the side the bike should pass, to add the first turn.',
+  routeEnd: 'new turns go here',
+  appendAtEnd: 'Back to the end',
+  pivotTool: 'Pivot',
+  pivotToolTitle: 'Next click places a free pivot (same as Alt+click). Tab flips its direction.',
+  clearRoute: 'Clear route',
+  confirmClearRoute: 'Remove every turn of the route?',
+  turn: (n: number) => `Turn ${n}`,
+  turnsRange: (a: number, b: number) => `Turns ${a}–${b}`,
+  direction: 'Direction',
+  dirs: { L: 'Left (CCW)', R: 'Right (CW)' },
+  flip: 'Flip',
+  laps: 'Laps',
+  centreDefault: (m: string) => `Default (${m})`,
+  centrePinned: 'Centre pinned by hand.',
+  centreAuto: 'Auto centre',
+  insertBefore: 'Insert before',
+  deleteTurn: 'Delete turn',
+  deleteTurns: 'Delete turns',
+  repeat: 'Repeat',
+  repeatTimes: 'Times',
+  repeatApply: 'Apply',
+  repeatRemove: 'Remove repeat',
+  repeatOf: (n: number) => `×${n}`,
+  rangeHint: 'Shift+click another turn to select a range for repeating.',
+  pivotTurn: 'Free pivot',
+  insertingBefore: (n: number) => `Inserting before turn ${n}`,
+  clickToAdd: (label: string, lap: boolean) => (lap ? `Click: extra lap (${label})` : `Click: ${label}`),
+  hintRoute: 'Click near a cone on the side to pass · Alt+click: pivot · Ctrl+click: select turn · Backspace: remove last',
+  hintRouteKeys: 'Tab: flip side · Alt: pivot',
+
+  // Preview
+  preview: 'Preview',
+  play: 'Play',
+  pause: 'Pause',
+  playKey: 'Space: play / pause',
+  rate: 'Playback speed',
+  seconds: (t: number) => `${t.toFixed(2)} s`,
+  follow: 'Follow',
+  trail: 'Trail',
+  heatmap: 'Speed colours',
+  bike: 'Bike',
+  rider: 'Rider model',
+  simPreset: 'Preset',
+  presetClub: 'Club rider',
+  presetElite: 'Elite rider',
+  presetCustom: 'Custom',
+  maxLean: 'Max lean',
+  leanRate: 'Lean rate',
+  accel: 'Accel',
+  brake: 'Brake',
+  vMax: 'Top speed',
+  minTransition: 'Transition',
+  hudTime: 'Time',
+  hudSpeed: 'Speed',
+  hudLean: 'Lean',
+  hudTurn: 'Turn',
+  noRoutePreview: 'Build a route first (Route mode) to preview the run.',
+
+  /** Issue texts by code (src/app/issueText.ts). */
+  issue: {
+    NO_TANGENT: (a) => `No line from turn ${a.from} to turn ${a.to}: opposite turns on centres closer than 2R. Flip a side or reduce R.`,
+    START_INSIDE_CIRCLE: () => 'The start point is inside the first turn circle.',
+    FINISH_INSIDE_CIRCLE: () => 'The finish point is inside the last turn circle.',
+    CONE_HIT: (a) => `Path passes ${n(a.d)} m from cone ${a.cone} (clearance ${a.c} m).`,
+    START_KINK: (a) => `The start line leaves the gate ${n(a.deg, 0)}° off its axis.`,
+    START_EXIT: () => 'The path does not leave the start gate through its front opening.',
+    FINISH_ENTRY: () => 'The path does not enter the finish gate through its front opening.',
+    OUT_OF_BOUNDS: (a) => `Course is ${n(a.w, 1)} × ${n(a.l, 1)} m (International GP limit < ${a.maxW} × ${a.maxL} m).`,
+    R_BELOW_BIKE_MIN: (a) => `R ${a.r} m is below the bike's minimum radius ${a.min} m.`,
+    GRAZE_FALLBACK: (a) =>
+      `Turn ${a.turn}: ${a.why === 'loop' ? 'a loop this long cannot graze here' : a.why === 'bend' ? 'the graze line does not bend round this cone' : 'graze line did not converge'}; using the cone as centre.`,
+    GRAZE_WIDENED: (a) => `Turn ${a.turn}: grazing ${n(a.g)} m from the cone (not ${n(a.c)}) so the line connects.`,
+    GRAZE_OFF_ARC: (a) => `Turn ${a.turn}: the pinned centre puts the cone contact outside the ridden arc.`,
+    GRAZE_R_LT_C: (a) => `Turn ${a.turn}: R is below the cone clearance; using the cone as centre.`,
+    MISSING_REF: (a) => `Turn ${a.n} refers to a missing cone or pivot.`,
+    FLUID_NOT_CONVERGED: (a) => `The fluid line did not fully converge (constraint error ${n(a.err, 3)} m).`,
+  } as Record<IssueCode, (a: IssueArgs) => string>,
+
+  /** Units after numbers. */
+  u: { m: 'm', s: 's', kmh: 'km/h', ms: 'm/s', ms2: 'm/s²', degS: '°/s', pxm: 'px/m' },
+  /** Turn directions in turn labels ("A L") and the HUD. */
+  dirShort: { L: 'L', R: 'R' },
+  language: 'Language',
+  untitled: 'Untitled track',
+  /** Printed pages. */
+  sheet: {
+    page: (a: number, b: number) => `Page ${a}/${b}`,
+    setup: 'Setup sheet',
+    head: ['Cone', 'x (m)', 'y (m)', 'Dist (m)', 'Bearing'],
+    note: "Distance and bearing from the middle of the start gate's front edge; 0° = straight down the course, + = to the right.",
+    breakAdd: 'Break the panel here',
+    breakRemove: 'Remove this break',
+    cones: (n: number) => `${n} cone${n === 1 ? '' : 's'}`,
+    fluidity: (f: string) => `fluidity ${f}`,
+  },
+
+  undo: 'Undo',
+  redo: 'Redo',
+  metres: (v: number) => `${v.toFixed(2)} m`,
+};
+
+export type Strings = typeof en;

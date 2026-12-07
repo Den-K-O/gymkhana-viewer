@@ -117,10 +117,11 @@ export function prunePivots(track: Track): Track {
 }
 
 /** Short text for a turn, as in the turn list: "A L", "P1 R ×3". */
-export function turnLabel(track: Track, t: Turn): string {
+/** "A L ×2". `dirs` gives the direction letters (the UI's language; L/R by default). */
+export function turnLabel(track: Track, t: Turn, dirs: Record<Turn['dir'], string> = { L: 'L', R: 'R' }): string {
   const at = t.at;
   const name = 'cone' in at ? (track.cones.find((c) => c.id === at.cone)?.label ?? at.cone) : at.pivot;
-  return `${name} ${t.dir}${t.extraLaps > 0 ? ` ×${t.extraLaps + 1}` : ''}`;
+  return `${name} ${dirs[t.dir]}${t.extraLaps > 0 ? ` ×${t.extraLaps + 1}` : ''}`;
 }
 
 function withExtras(turns: Turn[], repeats?: RepeatBlock[], printSplits?: number[]): Track['route'] {

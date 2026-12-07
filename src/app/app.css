@@ -250,6 +250,7 @@ body,
 .unit {
   font-size: 12px;
   color: #868e96;
+  white-space: nowrap;
 }
 
 .row {
@@ -297,8 +298,27 @@ body,
 }
 
 .tabs button {
-  flex: 1;
+  /* Content-sized, so longer labels (Ukrainian) still fit the panel. */
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 4px;
+  padding-right: 4px;
   border-radius: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row.file-row {
+  flex-wrap: wrap;
+}
+
+.row.file-row button {
+  padding-left: 7px;
+  padding-right: 7px;
+}
+
+.tabs button.on:hover:not(:disabled) {
+  background: #1d1d1f;
 }
 
 .tabs button:first-child {
@@ -777,8 +797,17 @@ body,
   gap: 8px;
 }
 
-.panel h1 .help-btn {
+.panel h1 .lang-select {
   margin-left: auto;
+  flex: none;
+  min-width: 4.4em;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.panel h1 .help-btn {
+  margin-left: 6px;
   width: 26px;
   height: 26px;
   padding: 0;

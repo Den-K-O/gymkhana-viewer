@@ -276,7 +276,7 @@ To decide yourself, click the **dots on the route** in the page preview. Each do
 - **New** starts an empty track and **Load example…** loads one of the standard figures. Both ask before replacing a track that has cones or turns.
 - **Undo / redo:** <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> (or <kbd>Ctrl</kbd>+<kbd>Y</kbd>); on a Mac use <kbd>⌘</kbd>. A whole drag is one step. History covers the last 200 steps and is cleared when you open, start or load a track.
 
-The examples are the base figures of the international gymkhana catalogue: GP-8, Rotation GP, L GP, Umigame (and GP2/GP3), Shiso, Triangle, Satokana, Kota, Ikkyukana, High-Speed Switch & Link, Arrow, Double, TUNA and KAY. Only GP-8 comes with a route. For the others, the layout is given and building the route is up to you.
+The examples are the base figures of the international gymkhana catalogue: GP-8, Rotation GP, L GP, Umigame (and GP2/GP3), Shiso, Triangle, Satokana, Kota, Ikkyukana, High-Speed Switch & Link, Arrow, Double, TUNA and KAY. GP-8 and *Shiso GP (full route)* come with a route; Shiso's U-turn centres are pinned in line with the cones. For the others, the layout is given and building the route is up to you.
 
 ## Issues and troubleshooting
 
@@ -288,6 +288,7 @@ The **Issues** panel lists everything the app has found wrong with the current r
 | **The start point is inside the first turn circle** (or **finish … last**) | The first or last turn circle covers the gate. | Move the first or last cone further from the gate, reduce R, or flip the turn. |
 | **Path passes … from cone X** | The line comes closer to a cone than the clearance c: a cone hit. | Flip the turn on the wrong side, add a turn, or move the cone. |
 | **Graze line did not converge** / **using the cone as centre** | No graze centre could be found for that turn, so it turns on the cone instead. Usually the turns around it are too tight for R. | Reduce R, or set that turn to *on the cone* yourself. |
+| **Turn n: grazing … m from the cone (not …)** | A note: the turn's graze was widened (its centre moved towards the cone) so the line connects. | Nothing, or move the pinned centre handle to another direction. |
 | **R is below the cone clearance** | A graze centre needs R ≥ c. | Raise R or lower c. |
 | **The pinned centre puts the cone contact outside the ridden arc** | A dragged centre handle no longer makes sense for the turn. | Click **Auto centre**. |
 | **The start line leaves the gate … off its axis** / **does not leave the start gate through its front opening** | The first straight leaves the gate at a sharp angle or through its side. | Move the first cone more in front of the gate, or rotate the gate. |
@@ -304,6 +305,7 @@ The **Issues** panel lists everything the app has found wrong with the current r
 - *My click added the turn on the wrong side.* Press <kbd>Backspace</kbd>, hover again and press <kbd>Tab</kbd> before clicking, or select the turn and press <kbd>X</kbd>.
 - *A slalom refuses to alternate.* Check that the turns are set to *graze*. With the centre on the cone, cones closer than 2R apart cannot be slalomed.
 - *The route looks different in Preview than in Route mode.* Route mode shows the geometric line and Preview the fluid one; set fluidity to 0 to make them the same.
+- *I want the app in Ukrainian.* Pick **УКР** in the language box next to the app title. The app reloads in that language; your track stays.
 - *Keys do nothing.* A text field or slider probably has the focus. Click on the canvas or press <kbd>Esc</kbd>.
 - *I lost my track.* It is autosaved in the browser you used. A different browser, a private window or clearing site data starts empty, so use **Save** for anything you want to keep.
 

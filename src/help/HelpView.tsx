@@ -1,24 +1,27 @@
 /**
- * The user manual, shown over the canvas. Its text is docs/manual/MANUAL.md (also read on
- * GitHub); images are the files next to it in docs/manual/img.
+ * The user manual, shown over the canvas. Its text is docs/manual/MANUAL.md, or MANUAL.uk.md
+ * in Ukrainian (both also read on GitHub); images are the files next to it in docs/manual/img
+ * (img/uk for the Ukrainian one).
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import manual from '../../docs/manual/MANUAL.md?raw';
+import manualEn from '../../docs/manual/MANUAL.md?raw';
+import manualUk from '../../docs/manual/MANUAL.uk.md?raw';
+import { LANG, type Lang } from '../app/i18n';
 import { useEditor, type Mode } from '../app/store';
 import { S } from '../app/strings';
 import { Markdown } from './Markdown';
 import { parseMarkdown, toc } from './markdown';
 
-const IMAGES = import.meta.glob('../../docs/manual/img/*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const manual = LANG === 'uk' ? manualUk : manualEn;
+const IMAGES = import.meta.glob('../../docs/manual/img/**/*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const resolveImage = (src: string) => IMAGES[`../../docs/manual/${src.replace(/^\.\//, '')}`];
 
-/** The section the manual opens at for each mode. */
-export const MODE_SECTION: Record<Mode, string> = {
-  layout: 'layout-mode',
-  route: 'route-mode',
-  preview: 'preview-mode',
-  print: 'print-mode',
+/** The section the manual opens at for each mode, by language (the headings' ids). */
+export const MODE_SECTIONS: Record<Lang, Record<Mode, string>> = {
+  en: { layout: 'layout-mode', route: 'route-mode', preview: 'preview-mode', print: 'print-mode' },
+  uk: { layout: 'режим-траса', route: 'режим-маршрут', preview: 'режим-заїзд', print: 'режим-друк' },
 };
+const MODE_SECTION = MODE_SECTIONS[LANG];
 
 /** Where the reader was, so reopening in the same mode returns there. */
 const memory = { mode: null as Mode | null, scroll: 0 };

@@ -22,6 +22,64 @@ import { pages } from '../../src/print/layout';
 import { PageSvg } from '../../src/print/PrintSheets';
 import { buildSheetContext } from '../../src/print/usePrintModel';
 import { simulate } from '../../src/sim/speed';
+import { LANG } from '../../src/app/i18n';
+import { S } from '../../src/app/strings';
+
+const UK: Record<string, string> = {
+  '+y  (down the course)': '+y  (уздовж траси)',
+  'start gate': 'стартові ворота',
+  'origin: centre of the\ngate’s front edge': 'початок: середина\nпереднього краю воріт',
+  'Course coordinates': 'Координати траси',
+  'Box (4 cones)': 'Коробка\n(4 конуси)',
+  'Box with S/G lanes\n(6 cones)': 'Коробка з S/G\n(6 конусів)',
+  'Line (2 cones)': 'Лінія\n(2 конуси)',
+  'out': 'виїзд',
+  'start/finish point\n1 m behind the line': 'точка старту/фінішу\n1 м за лінією',
+  'start/finish': 'старт/фініш',
+  'Gate types': 'Типи воріт',
+  'A L: left turn': 'A Л: лівий поворот',
+  'cone on the rider’s left, anticlockwise': 'конус ліворуч від райдера,\nпроти годинникової',
+  'A R: right turn': 'A П: правий поворот',
+  'cone on the rider’s right, clockwise': 'конус праворуч від райдера,\nза годинниковою',
+  'Left and right turns': 'Ліві й праві повороти',
+  'click here': 'клацніть тут',
+  'L turn': 'поворот Л',
+  'bike passes on\nthe cone’s right': 'мотоцикл іде\nправоруч\nвід конуса',
+  'R turn': 'поворот П',
+  'bike passes on\nthe cone’s left': 'мотоцикл іде\nліворуч\nвід конуса',
+  'approach (from the start or\nthe previous turn)': 'під’їзд (від старту або\nпопереднього повороту)',
+  'Choosing the side of a cone': 'Вибір боку конуса',
+  'touch': 'дотик',
+  'centre': 'центр',
+  'centre = cone A': 'центр = конус A',
+  'wide: the line keeps R from the cone': 'широко: лінія тримає R від конуса',
+  'tight: the line passes c from the cone': 'щільно: лінія проходить за c від конуса',
+  'On the cone': 'На конусі',
+  'Graze (default)': 'Впритул (типово)',
+  'Turn centre: on the cone or graze': 'Центр повороту: на конусі чи впритул',
+  'tangent straight': 'дотична пряма',
+  'turn circle, radius R': 'коло повороту, радіус R',
+  'Geometric line: turn circles joined by tangents': 'Геометрична лінія: кола поворотів, з’єднані дотичними',
+  'fluidity 0 (geometric)': 'плавність 0',
+  'fluidity 0.5': 'плавність 0.5',
+  'fluidity 1 (fluid)': 'плавність 1',
+  'The same route at three fluidity settings': 'Той самий маршрут за трьох значень плавності',
+  'P1: free pivot': 'P1: вільний центр',
+  'a turn centre in open space': 'центр повороту без конуса',
+  'A free pivot': 'Вільний центр',
+  'A left circle and a right circle this close\nhave no common straight line': 'Ліве й праве кола так близько\nне мають спільної прямої',
+  'No tangent between opposite turns': 'Немає дотичної між протилежними поворотами',
+  'slow': 'повільно',
+  start: 'старт',
+  'Speed colours on GP-8': 'Кольори швидкості на GP-8',
+  'Speed': 'Швидкість',
+  'Lean (+ left, − right)': 'Нахил (+ ліворуч, − праворуч)',
+  'distance along the route, m': 'відстань уздовж маршруту, м',
+  'Speed and lean along GP-8 (club rider)': 'Швидкість і нахил уздовж GP-8 (клубний райдер)',
+};
+/** A label in the figure language (GYMKHANA_LANG, see figures.mjs). */
+const tx = (en: string) => (LANG === 'uk' ? (UK[en] ?? en) : en);
+
 
 /** Pixels per metre of course art. */
 const PX = 30;
@@ -171,19 +229,19 @@ function coords(): string {
   const body =
     geo(grid + courseArt(t) + line({ x: 0, y: 0 }, { x: 4.2, y: 0 }, 'axis', true) + line({ x: 0, y: 0 }, { x: 0, y: 8.2 }, 'axis', true) + circle({ x: 0, y: 0 }, 0.09, 'dot')) +
     text({ x: 4.3, y: 0.15 }, '+x', { cls: 'cap' }) +
-    text({ x: 0.25, y: 8.05 }, '+y  (down the course)', { cls: 'cap' }) +
+    text({ x: 0.25, y: 8.05 }, tx('+y  (down the course)'), { cls: 'cap' }) +
     text({ x: -0.2, y: 0.25 }, '(0, 0)', { anchor: 'end', cls: 'note' }) +
     text({ x: 2.8, y: 5.1 }, 'A  (2.5, 5)', { cls: 'lbl' }) +
-    text({ x: 0, y: -3.6 }, 'start gate', { anchor: 'middle', cls: 'note' }) +
-    text({ x: 1.2, y: -1.4 }, 'origin: centre of the\ngate’s front edge', { cls: 'note' });
-  return doc({ minX: -4.3, maxX: 7.3, minY: -4.3, maxY: 9 }, body, 'Course coordinates');
+    text({ x: 0, y: -3.6 }, tx('start gate'), { anchor: 'middle', cls: 'note' }) +
+    text({ x: 1.2, y: -1.4 }, tx('origin: centre of the\ngate’s front edge'), { cls: 'note' });
+  return doc({ minX: -4.3, maxX: 7.3, minY: -4.3, maxY: 9 }, body, tx('Course coordinates'));
 }
 
 function gates(): string {
   const specs: [Partial<Gate>, string][] = [
-    [{ type: 'box4', width: 1.5, depth: 3 }, 'Box (4 cones)'],
-    [{ type: 'box6-lanes', width: 2, depth: 3, startLane: 'right' }, 'Box with S/G lanes\n(6 cones)'],
-    [{ type: 'line2', width: 2, depth: 0 }, 'Line (2 cones)'],
+    [{ type: 'box4', width: 1.5, depth: 3 }, tx('Box (4 cones)')],
+    [{ type: 'box6-lanes', width: 2, depth: 3, startLane: 'right' }, tx('Box with S/G lanes\n(6 cones)')],
+    [{ type: 'line2', width: 2, depth: 0 }, tx('Line (2 cones)')],
   ];
   let body = '';
   specs.forEach(([g, label], i) => {
@@ -194,14 +252,14 @@ function gates(): string {
     const lanes = gate.type === 'box6-lanes';
     let art = gateArt(gate) + line({ x: 0, y: 0.25 }, { x: 0, y: 1.9 }, 'dim', true) + circle(s.point, 0.13, 'start');
     if (lanes) art += circle(fin.point, 0.13, 'goal');
-    let txt = text({ x: 0, y: -3.85 }, label, { anchor: 'middle', cls: 'cap' }) + text({ x: 0.2, y: 1.6 }, 'out', { cls: 'note' });
+    let txt = text({ x: 0, y: -3.85 }, label, { anchor: 'middle', cls: 'cap' }) + text({ x: 0.2, y: 1.6 }, tx('out'), { cls: 'note' });
     txt += lanes
       ? text({ x: s.point.x, y: s.point.y - 0.6 }, 'S', { anchor: 'middle', cls: 'lbl' }) +
         text({ x: fin.point.x, y: fin.point.y - 0.6 }, 'G', { anchor: 'middle', cls: 'lbl' })
-      : text({ x: s.point.x + 0.3, y: s.point.y - 0.12 }, gate.type === 'line2' ? 'start/finish point\n1 m behind the line' : 'start/finish', { cls: 'note' });
+      : text({ x: s.point.x + 0.3, y: s.point.y - 0.12 }, gate.type === 'line2' ? tx('start/finish point\n1 m behind the line') : tx('start/finish'), { cls: 'note' });
     body += shift(i * 6.2, geo(art) + txt);
   });
-  return doc({ minX: -2.4, maxX: 17, minY: -5.2, maxY: 2.5 }, body, 'Gate types');
+  return doc({ minX: -2.4, maxX: 17, minY: -5.2, maxY: 2.5 }, body, tx('Gate types'));
 }
 
 function turnDirs(): string {
@@ -217,9 +275,9 @@ function turnDirs(): string {
     );
   };
   const body =
-    panel(tl, '', 'A L: left turn', 'cone on the rider’s left, anticlockwise') +
-    shift(8, panel(tr, 'blue', 'A R: right turn', 'cone on the rider’s right, clockwise'));
-  return doc({ minX: -4, maxX: 12, minY: -5, maxY: 9.6 }, body, 'Left and right turns');
+    panel(tl, '', tx('A L: left turn'), tx('cone on the rider’s left, anticlockwise')) +
+    shift(8, panel(tr, 'blue', tx('A R: right turn'), tx('cone on the rider’s right, clockwise')));
+  return doc({ minX: -4, maxX: 12, minY: -5, maxY: 9.6 }, body, tx('Left and right turns'));
 }
 
 function sideClick(): string {
@@ -231,16 +289,16 @@ function sideClick(): string {
     `<path class="${cls}" d="M${cone.x} ${f(cone.y - r)} A${r} ${r} 0 0 ${side > 0 ? 1 : 0} ${cone.x} ${f(cone.y + r)} Z"/>`;
   const body =
     geo(half(1, 'zoneL') + half(-1, 'zoneR') + courseArt(t) + line(st, { x: 0, y: cone.y - 0.3 }, 'circ') + line({ x: 0, y: cone.y - r }, { x: 0, y: cone.y + r }, 'dim')) +
-    text({ x: 1.75, y: 7.2 }, 'click here', { anchor: 'middle', cls: 'note' }) +
-    text({ x: 1.75, y: 6.6 }, 'L turn', { anchor: 'middle', cls: 'cap' }) +
-    text({ x: 1.75, y: 5.0 }, 'bike passes on\nthe cone’s right', { anchor: 'middle', cls: 'small' }) +
-    text({ x: -1.75, y: 7.2 }, 'click here', { anchor: 'middle', cls: 'note' }) +
-    text({ x: -1.75, y: 6.6 }, 'R turn', { anchor: 'middle', cls: 'cap' }) +
-    text({ x: -1.75, y: 5.0 }, 'bike passes on\nthe cone’s left', { anchor: 'middle', cls: 'small' }) +
+    text({ x: 1.75, y: 7.2 }, tx('click here'), { anchor: 'middle', cls: 'note' }) +
+    text({ x: 1.75, y: 6.6 }, tx('L turn'), { anchor: 'middle', cls: 'cap' }) +
+    text({ x: 1.75, y: 5.0 }, tx('bike passes on\nthe cone’s right'), { anchor: 'middle', cls: 'small' }) +
+    text({ x: -1.75, y: 7.2 }, tx('click here'), { anchor: 'middle', cls: 'note' }) +
+    text({ x: -1.75, y: 6.6 }, tx('R turn'), { anchor: 'middle', cls: 'cap' }) +
+    text({ x: -1.75, y: 5.0 }, tx('bike passes on\nthe cone’s left'), { anchor: 'middle', cls: 'small' }) +
     text({ x: 0.25, y: 5.6 }, 'A', { cls: 'lbl' }) +
-    text({ x: 0.25, y: 1.6 }, 'approach (from the start or\nthe previous turn)', { cls: 'note' }) +
-    text({ x: 0, y: -3.7 }, 'start', { anchor: 'middle', cls: 'note' });
-  return doc({ minX: -4, maxX: 5.4, minY: -4.1, maxY: 9.8 }, body, 'Choosing the side of a cone');
+    text({ x: 0.25, y: 1.6 }, tx('approach (from the start or\nthe previous turn)'), { cls: 'note' }) +
+    text({ x: 0, y: -3.7 }, tx('start'), { anchor: 'middle', cls: 'note' });
+  return doc({ minX: -4, maxX: 5.4, minY: -4.1, maxY: 9.8 }, body, tx('Choosing the side of a cone'));
 }
 
 function centreModes(): string {
@@ -262,17 +320,17 @@ function centreModes(): string {
       const lab = add(turn.touch, scale(out, 0.35));
       art += circle(turn.touch, 0.06, 'dot') + line(cone, turn.touch, 'dim');
       txt += text({ x: (cone.x + turn.touch.x) / 2 + 0.12, y: (cone.y + turn.touch.y) / 2 }, 'c', { cls: 'cap' });
-      txt += text({ x: lab.x, y: lab.y + 0.15 }, 'touch', { anchor: 'middle', cls: 'small' });
-      txt += text({ x: c.x + 0.2, y: c.y - 0.4 }, 'centre', { cls: 'note' });
+      txt += text({ x: lab.x, y: lab.y + 0.15 }, tx('touch'), { anchor: 'middle', cls: 'small' });
+      txt += text({ x: c.x + 0.2, y: c.y - 0.4 }, tx('centre'), { cls: 'note' });
       txt += text({ x: cone.x - 0.3, y: cone.y - 0.15 }, 'A', { anchor: 'end', cls: 'lbl' });
     } else {
-      txt += text({ x: c.x + 0.3, y: c.y - 0.45 }, 'centre = cone A', { cls: 'note' });
+      txt += text({ x: c.x + 0.3, y: c.y - 0.45 }, tx('centre = cone A'), { cls: 'note' });
     }
     return geo(art) + txt + text({ x: 0, y: 9.4 }, cap, { anchor: 'middle', cls: 'cap' }) + text({ x: 0, y: 8.85 }, sub2(mode), { anchor: 'middle', cls: 'small' });
   };
-  const sub2 = (m: string) => (m === 'cone' ? 'wide: the line keeps R from the cone' : 'tight: the line passes c from the cone');
-  const body = panel('cone', 'On the cone') + shift(7, panel('graze', 'Graze (default)'));
-  return doc({ minX: -3.4, maxX: 10.4, minY: 2.6, maxY: 10 }, body, 'Turn centre: on the cone or graze', 44);
+  const sub2 = (m: string) => (m === 'cone' ? tx('wide: the line keeps R from the cone') : tx('tight: the line passes c from the cone'));
+  const body = panel('cone', tx('On the cone')) + shift(7, panel('graze', tx('Graze (default)')));
+  return doc({ minX: -3.4, maxX: 10.4, minY: 2.6, maxY: 10 }, body, tx('Turn centre: on the cone or graze'), 44);
 }
 
 function tangents(): string {
@@ -285,11 +343,11 @@ function tangents(): string {
   let txt = coneLabels(t, 0.3, 0.1);
   if (mid?.kind === 'line') {
     const m = scale(add(mid.a, mid.b), 0.5);
-    txt += text({ x: m.x + 0.35, y: m.y }, 'tangent straight', { cls: 'note' });
+    txt += text({ x: m.x + 0.35, y: m.y }, tx('tangent straight'), { cls: 'note' });
   }
   const c1 = p.turns[1]!.centre;
-  txt += text({ x: c1.x, y: c1.y + p.r + 0.35 }, 'turn circle, radius R', { anchor: 'middle', cls: 'note' });
-  return doc({ minX: -4.6, maxX: 5.6, minY: -3.6, maxY: 18.2 }, geo(art) + txt, 'Geometric line: turn circles joined by tangents');
+  txt += text({ x: c1.x, y: c1.y + p.r + 0.35 }, tx('turn circle, radius R'), { anchor: 'middle', cls: 'note' });
+  return doc({ minX: -4.6, maxX: 5.6, minY: -3.6, maxY: 18.2 }, geo(art) + txt, tx('Geometric line: turn circles joined by tangents'));
 }
 
 function fluidity(): string {
@@ -300,8 +358,8 @@ function fluidity(): string {
   const art = routeArt(g, 'route grey') + routeArt(half) + routeArt(full, 'route blue') + courseArt(t);
   const key = (y: number, cls: string, label: string) =>
     geo(line({ x: 3.6, y }, { x: 4.6, y }, `route ${cls}`)) + text({ x: 4.8, y: y - 0.14 }, label, { cls: 'note' });
-  const body = geo(art) + coneLabels(t) + key(-0.6, 'grey', 'fluidity 0 (geometric)') + key(-1.3, '', 'fluidity 0.5') + key(-2, 'blue', 'fluidity 1 (fluid)');
-  return doc({ minX: -4.4, maxX: 9.4, minY: -3.6, maxY: 18.4 }, body, 'The same route at three fluidity settings');
+  const body = geo(art) + coneLabels(t) + key(-0.6, 'grey', tx('fluidity 0 (geometric)')) + key(-1.3, '', tx('fluidity 0.5')) + key(-2, 'blue', tx('fluidity 1 (fluid)'));
+  return doc({ minX: -4.4, maxX: 9.4, minY: -3.6, maxY: 18.4 }, body, tx('The same route at three fluidity settings'));
 }
 
 function pivot(): string {
@@ -313,8 +371,8 @@ function pivot(): string {
   const p = buildPath(t);
   const pv = t.pivots[0]!;
   const art = circle(p.turns[2]!.centre, p.r, 'circ') + routeArt(p) + chevrons(p, 2.6) + courseArt(t);
-  const txt = coneLabels(t) + text({ x: pv.x, y: pv.y + p.r + 1.0 }, 'P1: free pivot', { anchor: 'middle', cls: 'cap' }) + text({ x: pv.x, y: pv.y + p.r + 0.45 }, 'a turn centre in open space', { anchor: 'middle', cls: 'note' });
-  return doc({ minX: -7.4, maxX: 5, minY: -3.6, maxY: 19.9 }, geo(art) + txt, 'A free pivot');
+  const txt = coneLabels(t) + text({ x: pv.x, y: pv.y + p.r + 1.0 }, tx('P1: free pivot'), { anchor: 'middle', cls: 'cap' }) + text({ x: pv.x, y: pv.y + p.r + 0.45 }, tx('a turn centre in open space'), { anchor: 'middle', cls: 'note' });
+  return doc({ minX: -7.4, maxX: 5, minY: -3.6, maxY: 19.9 }, geo(art) + txt, tx('A free pivot'));
 }
 
 function noTangent(): string {
@@ -326,9 +384,9 @@ function noTangent(): string {
   art += courseArt(t) + line({ x: 2.6, y: 4 }, { x: 2.6, y: 7 }, 'dim', true) + line({ x: 2.6, y: 7 }, { x: 2.6, y: 4 }, 'dim', true);
   const txt =
     coneLabels(t, 0.3, -0.1) +
-    text({ x: 2.8, y: 5.4 }, '3 m < 2R = 4 m', { cls: 'note' }) +
-    text({ x: 0, y: 10.4 }, 'A left circle and a right circle this close\nhave no common straight line', { anchor: 'middle', cls: 'note' });
-  return doc({ minX: -4.8, maxX: 6.4, minY: -3.6, maxY: 11.4 }, geo(art) + txt, 'No tangent between opposite turns');
+    text({ x: 2.8, y: 5.4 }, `3 ${S.u.m} < 2R = 4 ${S.u.m}`, { cls: 'note' }) +
+    text({ x: 0, y: 10.4 }, tx('A left circle and a right circle this close\nhave no common straight line'), { anchor: 'middle', cls: 'note' });
+  return doc({ minX: -4.8, maxX: 6.4, minY: -3.6, maxY: 11.4 }, geo(art) + txt, tx('No tangent between opposite turns'));
 }
 
 // --- Riding: speed map and charts -----------------------------------------------------
@@ -368,9 +426,9 @@ function speedMap(): string {
   const legend =
     `<defs><linearGradient id="heat" x1="0" x2="1">${stops}</linearGradient></defs>` +
     `<rect x="-3" y="2.2" width="6" height="0.3" fill="url(#heat)"/>` +
-    text({ x: -3, y: -2.95 }, 'slow', { cls: 'note' }) +
-    text({ x: 3, y: -2.95 }, `${(vmax * 3.6).toFixed(0)} km/h`, { anchor: 'end', cls: 'note' });
-  return doc({ minX: -4.6, maxX: 5, minY: -3.6, maxY: 18.2 }, geo(art) + coneLabels(t) + legend, 'Speed colours on GP-8');
+    text({ x: -3, y: -2.95 }, tx('slow'), { cls: 'note' }) +
+    text({ x: 3, y: -2.95 }, `${(vmax * 3.6).toFixed(0)} ${S.u.kmh}`, { anchor: 'end', cls: 'note' });
+  return doc({ minX: -4.6, maxX: 5, minY: -3.6, maxY: 18.2 }, geo(art) + coneLabels(t) + legend, tx('Speed colours on GP-8'));
 }
 
 /** Two stacked single-series charts sharing the distance axis: speed and lean. */
@@ -407,18 +465,18 @@ function speedChart(): string {
   const leanMax = Math.ceil((Math.max(...sim.lean.map(Math.abs)) * 180) / Math.PI / 15) * 15;
   const vTicks = Array.from({ length: vMaxKmh / 10 + 1 }, (_, i) => i * 10);
   const lTicks = [-leanMax, -leanMax / 3 * 2, -leanMax / 3, 0, leanMax / 3, leanMax / 3 * 2, leanMax].filter((v) => Number.isInteger(v));
-  let body = chart(top, 'Speed', sim.v, (v) => v * 3.6, 0, vMaxKmh, vTicks, '');
+  let body = chart(top, tx('Speed'), sim.v, (v) => v * 3.6, 0, vMaxKmh, vTicks, '');
   const y2 = top + H1 + gap;
-  body += chart(y2, 'Lean (+ left, − right)', sim.lean, (v) => (v * 180) / Math.PI, -leanMax, leanMax, lTicks, '°');
+  body += chart(y2, tx('Lean (+ left, − right)'), sim.lean, (v) => (v * 180) / Math.PI, -leanMax, leanMax, lTicks, '°');
   // Shared x axis.
   const yAxis = y2 + H1;
   for (let s = 0; s <= xMax; s += 20) {
     body += `<text x="${f(X(s))}" y="${yAxis + 16}" ${font} font-size="11" fill="${muted}" text-anchor="middle">${s}</text>`;
   }
-  body += `<text x="${L + plotW}" y="${yAxis + 32}" ${font} font-size="11" fill="${muted}" text-anchor="end">distance along the route, m</text>`;
-  body += `<text x="${L - 6}" y="${top + 4}" ${font} font-size="11" fill="${muted}" text-anchor="end" dy="-14">km/h</text>`;
+  body += `<text x="${L + plotW}" y="${yAxis + 32}" ${font} font-size="11" fill="${muted}" text-anchor="end">${esc(tx('distance along the route, m'))}</text>`;
+  body += `<text x="${L - 6}" y="${top + 4}" ${font} font-size="11" fill="${muted}" text-anchor="end" dy="-14">${S.u.kmh}</text>`;
   const H = yAxis + 40;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"><title>Speed and lean along GP-8 (club rider)</title><rect width="${W}" height="${H}" fill="#fff"/>${body}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"><title>${esc(tx('Speed and lean along GP-8 (club rider)'))}</title><rect width="${W}" height="${H}" fill="#fff"/>${body}</svg>\n`;
 }
 
 function printPage(): string {

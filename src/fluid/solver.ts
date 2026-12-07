@@ -679,7 +679,7 @@ export function solveFluid(track: Track, f: number, o: FluidOptions = {}): Fluid
   validatePath(track, path);
   const converged = viol < 1e-3;
   if (!converged)
-    path.issues.push({ code: 'FLUID_NOT_CONVERGED', severity: 'warn', message: `The fluid line did not fully converge (constraint error ${viol.toFixed(3)} m).` });
+    path.issues.push({ code: 'FLUID_NOT_CONVERGED', severity: 'warn', args: { err: viol }, message: `The fluid line did not fully converge (constraint error ${viol.toFixed(3)} m).` });
   return { path, state, converged, L: N * hh, S, maxViolation: Math.max(0, viol), iterations, evaluations, warmStart };
 }
 
