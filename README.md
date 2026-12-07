@@ -6,6 +6,7 @@ animation, and print the course as a sequence of readable panels.
 
 - **User manual: [docs/manual/MANUAL.md](docs/manual/MANUAL.md)** (also in the app: press `?` or F1)
 - Specification: [docs/SPEC.md](docs/SPEC.md)
+- Bike sprites from an image model (template, prompts, importer): [sprites/README.md](sprites/README.md)
 - Reference material (regulations, base-figure schemes, layouts): [docs/reference/](docs/reference/README.md)
 
 ## Setup

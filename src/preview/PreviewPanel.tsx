@@ -5,6 +5,7 @@ import { CLUB_SIM, ELITE_SIM } from '../model/defaults';
 import { setParams } from '../model/ops';
 import type { SimParams } from '../model/types';
 import type { SimResult } from '../sim/speed';
+import { saveBike, SKINS } from './bikes';
 import { RATES, usePlayback } from './playback';
 
 const same = (a: SimParams, b: SimParams) => (Object.keys(a) as (keyof SimParams)[]).every((k) => a[k] === b[k]);
@@ -59,6 +60,23 @@ export function PreviewPanel({ sim }: { sim: SimResult | null }) {
           {S.heatmap}
         </label>
       </div>
+      <label className="field">
+        <span>{S.bike}</span>
+        <select
+          className="bike-select"
+          value={SKINS.some((s) => s.id === pb.bike) ? pb.bike : SKINS[0]!.id}
+          onChange={(e) => {
+            pb.set({ bike: e.target.value });
+            saveBike(e.target.value);
+          }}
+        >
+          {SKINS.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <h2>{S.rider}</h2>
       <label className="field">

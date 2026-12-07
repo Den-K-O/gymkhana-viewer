@@ -238,6 +238,14 @@ for (const t of [5, 7, 9, 11, 13]) {
   frames.add(await page.locator('use.bike').getAttribute('href'));
 }
 check('bike frame leans in turns', [...frames].some((f) => !f.endsWith('bike-0')) && frames.size > 1, [...frames].join(' '));
+// Bike selector: the drawn bike is always there; a PNG sheet, if any, renders as an image.
+const bikeOptions = await page.locator('select.bike-select option').evaluateAll((os) => os.map((o) => o.value));
+check('bike selector offers the drawn bike', bikeOptions[0] === 'classic', bikeOptions.join(','));
+if (bikeOptions.length > 1) {
+  await page.locator('select.bike-select').selectOption(bikeOptions[1]);
+  check('PNG bike renders', await eventually(async () => (await page.locator('image.bike-png').count()) === 1 && (await page.locator('use.bike').count()) === 0));
+  await page.locator('select.bike-select').selectOption('classic');
+}
 await page.getByLabel('Speed colours').check();
 check('heatmap drawn', (await page.locator('.heatmap line').count()) > 100);
 await page.screenshot({ path: `${shots}/smoke-preview.png` });

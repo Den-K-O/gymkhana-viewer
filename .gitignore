@@ -6,3 +6,6 @@ dist/
 
 # VS Code debug browser profile
 .vscode/chrome-profile/
+
+# Sprite importer review images
+sprites/out/

@@ -13,7 +13,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "smoke": "node tools/smoke.mjs",
     "manual:figures": "node tools/manual/figures.mjs",
-    "manual:shots": "node tools/manual/shots.mjs"
+    "manual:shots": "node tools/manual/shots.mjs",
+    "sprites:template": "node tools/sprites/template.mjs",
+    "sprites:import": "node tools/sprites/import.mjs"
   },
   "engines": {
     "node": ">=20"
