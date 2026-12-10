@@ -201,13 +201,6 @@
         "dir": "L",
         "extraLaps": 1,
         "offsetAngle": 1.55198073456718
-      },
-      {
-        "at": {
-          "pivot": "P2"
-        },
-        "dir": "L",
-        "extraLaps": 0
       }
     ]
   },
