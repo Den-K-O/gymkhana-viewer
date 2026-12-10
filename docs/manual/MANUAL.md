@@ -44,6 +44,35 @@ The app has four modes, one per step of the job:
 
 The grid has a line every metre and a darker line every 5 m. A scale bar sits in the corner.
 
+### Canvas buttons and the panel
+
+A row of buttons sits in the top-left corner of the canvas. Each one does the same as a keyboard shortcut, so the editor also works without a keyboard. Hover over a button to see its name and key.
+
+| Button | Action |
+|---|---|
+| ↶ ↷ | Undo, redo |
+| − + ⤢ | Zoom out, zoom in, fit the course (<kbd>F</kbd>) |
+| # | Snap to grid on/off (<kbd>G</kbd>), in Layout and Route |
+| ⚑ ✕ | Layout: place the finish gate; delete the selected cone or finish gate |
+| ⇆ | Route: put the next turn on the other side (like <kbd>Tab</kbd>, until the turn is added) |
+| ◆ | Route: the next turn goes round a free pivot (like <kbd>Alt</kbd>+click) |
+| ⌖ | Route: the next click or tap on the route selects that turn (like <kbd>Ctrl</kbd>+click) |
+| ◎ ⇄ | Route, one turn selected: graze / on the cone (<kbd>C</kbd>), flip the turn (<kbd>X</kbd>) |
+| ⌫ ✕ | Route: remove the last turn, or the selected turns |
+| ▶ | Preview: play / pause (<kbd>Space</kbd>) |
+
+To give the canvas more room, hide the side panel with **«** next to the title. **»** brings it back. The app remembers your choice.
+
+### Touch screens
+
+On a phone, the canvas fills the screen and the panel becomes a sheet at the bottom. At first it shows only the title and the mode tabs. Tap the grey bar at its top to open it to half the screen, or tap it again to close it. Swipe the bar up or down to move between closed, half and full height.
+
+- **Pan:** drag empty space with one finger (in Route mode, use two fingers).
+- **Zoom:** pinch with two fingers. Putting a second finger down cancels whatever the first finger started.
+- **Layout:** tap to add a cone, and drag a cone or gate to move it. Touch targets are larger than with a mouse.
+- **Route:** touch near a cone and the turn appears, as it does under the mouse. Slide your finger to change the cone or the side, then lift to add the turn. To cancel, lift your finger over the buttons or off the canvas. Use ⇆, ◆ and ⌖ in place of <kbd>Tab</kbd>, <kbd>Alt</kbd> and <kbd>Ctrl</kbd>.
+- **Preview:** use ▶ on the canvas. The speed, lean and turn readout moves to a strip at the bottom.
+
 ### Coordinates and units
 
 All lengths are in metres. The origin (0, 0) is the middle of the start gate's front edge. **+y** runs down the course, away from the start, and is drawn upwards on screen. **+x** is to the right as you look down the course. The status bar, the cone fields and the printed setup sheet all use these coordinates.

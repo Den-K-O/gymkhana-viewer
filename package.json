@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json",
     "smoke": "node tools/smoke.mjs",
+    "smoke:mobile": "node tools/smoke-mobile.mjs",
     "manual:figures": "node tools/manual/figures.mjs",
     "manual:shots": "node tools/manual/shots.mjs",
     "sprites:bike": "node tools/gen-sprites.ts",

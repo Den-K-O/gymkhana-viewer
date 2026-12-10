@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import { EditorCanvas } from "../editor/EditorCanvas";
 import { FilePanel } from "../editor/panels/FilePanel";
 import { IssuesPanel } from "../editor/panels/IssuesPanel";
@@ -17,12 +17,20 @@ import { PrintView } from "../print/PrintView";
 import { usePrintModel } from "../print/usePrintModel";
 import { simulate } from "../sim/speed";
 import { FIGURES } from "../model/fixtures/figures";
-import { deleteCone, removeFinish, setParams } from "../model/ops";
-import { deleteTurns, flipTurn, toggleCentre } from "../model/routeOps";
+import {
+  cancelAll,
+  deleteSelection,
+  deleteTarget,
+  flipSelectedTurn,
+  runTime,
+  toggleSnap,
+  toggleTurnCentre,
+} from "./actions";
 import { restoreTrack, startAutosave } from "./persist";
 import { useEditor, type Mode } from "./store";
 import { LANG, LANGS, setLang, type Lang } from "./i18n";
 import { S } from "./strings";
+import { MOBILE_QUERY, nextSheet, useMedia, useUi } from "./ui";
 
 const HelpView = lazy(() => import("../help/HelpView"));
 
@@ -30,9 +38,6 @@ const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLInputElement ||
   t instanceof HTMLSelectElement ||
   t instanceof HTMLTextAreaElement;
-
-/** Run time of the current simulation, for the Space shortcut. */
-const runTime = { current: 0 };
 
 function onKey(e: KeyboardEvent) {
   const typing = isTyping(e.target);
@@ -63,51 +68,18 @@ function onKey(e: KeyboardEvent) {
     st.redo();
   } else if (mod) {
     return;
-  } else if (
-    (e.key === "Delete" || e.key === "Backspace") &&
-    st.mode === "route"
-  ) {
-    e.preventDefault();
-    const sel = st.selection;
-    if (sel?.kind === "turn") {
-      const lo = Math.min(sel.index, sel.end ?? sel.index);
-      const hi = Math.max(sel.index, sel.end ?? sel.index);
-      st.apply((t) => deleteTurns(t, lo, hi));
-      st.select(null);
-    } else {
-      // Remove the turn just before the insertion point (the last one when appending).
-      const i = (st.insertAt ?? st.track.route.turns.length) - 1;
-      if (i < 0) return;
-      st.apply((t) => deleteTurns(t, i));
-      if (st.insertAt !== null) st.setInsertAt(i);
-    }
-  } else if (
-    (e.key === "Delete" || e.key === "Backspace") &&
-    st.mode === "layout" &&
-    st.selection
-  ) {
-    e.preventDefault();
-    const sel = st.selection;
-    if (sel.kind === "cone") st.apply((t) => deleteCone(t, sel.id));
-    else if (sel.kind === "gate" && sel.key === "finish")
-      st.apply(removeFinish);
-    else return;
-    st.select(null);
-  } else if (
-    st.mode === "route" &&
-    st.selection?.kind === "turn" &&
-    (key === "c" || key === "x")
-  ) {
-    const i = st.selection.index;
-    st.apply((t) => (key === "c" ? toggleCentre(t, i) : flipTurn(t, i)));
+  } else if (e.key === "Delete" || e.key === "Backspace") {
+    if (deleteTarget(st)) {
+      e.preventDefault();
+      deleteSelection();
+    } else if (st.mode === "route") e.preventDefault();
+  } else if (key === "c" || key === "x") {
+    if (key === "c") toggleTurnCentre();
+    else flipSelectedTurn();
   } else if (e.key === "Escape") {
-    st.select(null);
-    st.setTool("select");
-    st.setInsertAt(null);
+    cancelAll();
   } else if (key === "g") {
-    st.apply((t) =>
-      setParams(t, { grid: { ...t.params.grid, snap: !t.params.grid.snap } }),
-    );
+    toggleSnap();
   } else if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") {
     const m = (["layout", "route", "preview", "print"] as Mode[])[+e.key - 1]!;
     if (MODE_READY[m]) st.setMode(m);
@@ -145,11 +117,60 @@ export function App() {
     };
   }, []);
 
+  const mobile = useMedia(MOBILE_QUERY);
+  const panelOpen = useUi((s) => s.panelOpen);
+  const sheet = useUi((s) => s.sheet);
+  const sheetDrag = useRef<{ id: number; y: number } | null>(null);
+  const layoutCls = mobile
+    ? `app mobile sheet-${sheet}`
+    : `app${panelOpen ? "" : " panel-closed"}`;
+
   return (
-    <div className="app">
-      <aside className="panel">
+    <div className={layoutCls}>
+      <aside className={`panel${!mobile && !panelOpen ? " collapsed" : ""}`}>
+        {mobile ? (
+          <div
+            className="sheet-handle"
+            role="button"
+            aria-label={S.panel.sheet}
+            title={S.panel.sheet}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              sheetDrag.current = { id: e.pointerId, y: e.clientY };
+            }}
+            onPointerUp={(e) => {
+              const d = sheetDrag.current;
+              sheetDrag.current = null;
+              if (d?.id === e.pointerId)
+                useUi.getState().setSheet(nextSheet(sheet, e.clientY - d.y));
+            }}
+            onPointerCancel={() => (sheetDrag.current = null)}
+          >
+            <span />
+          </div>
+        ) : (
+          <button
+            className="panel-expand"
+            title={S.panel.expand}
+            aria-label={S.panel.expand}
+            onClick={() => useUi.getState().setPanelOpen(true)}
+          >
+            »
+          </button>
+        )}
+        <div className="panel-content">
         <h1>
-          {S.appTitle}
+          {!mobile && (
+            <button
+              className="panel-collapse"
+              title={S.panel.collapse}
+              aria-label={S.panel.collapse}
+              onClick={() => useUi.getState().setPanelOpen(false)}
+            >
+              «
+            </button>
+          )}
+          <span className="app-title">{S.appTitle}</span>
           <select className="lang-select" value={LANG} title={S.language} aria-label={S.language} onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => (
               <option key={l.id} value={l.id} title={l.name}>
@@ -184,6 +205,7 @@ export function App() {
           ))}
         {mode !== "print" && <ParamsPanel fluid={fluid} />}
         <IssuesPanel path={path} hasRoute={hasRoute} />
+        </div>
       </aside>
       <main className="stage">
         {printModel ? (

@@ -8,7 +8,8 @@ import type { GateKey } from '../model/ops';
 import type { Track } from '../model/types';
 
 export type Mode = 'layout' | 'route' | 'preview' | 'print';
-export type Tool = 'select' | 'placeFinish' | 'pivot';
+/** pickTurn: the next click on the route selects a turn (Ctrl+click without a keyboard). */
+export type Tool = 'select' | 'placeFinish' | 'pivot' | 'pickTurn';
 export type Selection =
   | { kind: 'cone'; id: string }
   | { kind: 'gate'; key: GateKey }

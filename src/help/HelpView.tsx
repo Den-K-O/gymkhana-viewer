@@ -9,7 +9,7 @@ import manualUk from '../../docs/manual/MANUAL.uk.md?raw';
 import { LANG, type Lang } from '../app/i18n';
 import { useEditor, type Mode } from '../app/store';
 import { S } from '../app/strings';
-import { Markdown } from './Markdown';
+import { Markdown } from './MarkdownView';
 import { parseMarkdown, toc } from './markdown';
 
 const manual = LANG === 'uk' ? manualUk : manualEn;

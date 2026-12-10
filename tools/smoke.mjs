@@ -7,7 +7,7 @@ const exe = process.argv[3] ?? process.env.CHROME ?? '/usr/bin/chromium-browser'
 const shots = process.env.SHOTS ?? '.shots';
 
 const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'], downloadsPath: `${process.cwd()}/${shots}/dl` });
-const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, locale: 'en-US' });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => m.type() === 'error' && errors.push(`${m.text()} ${m.location().url}`));

@@ -210,6 +210,37 @@ export const en = {
     fluidity: (f: string) => `fluidity ${f}`,
   },
 
+  /** Side panel (desktop) and bottom sheet (small screens). */
+  panel: {
+    collapse: 'Hide the panel',
+    expand: 'Show the panel',
+    sheet: 'Panel: tap to open or close, swipe to resize',
+  },
+  /** On-screen canvas buttons (editor/CanvasToolbar.tsx). */
+  tb: {
+    label: 'Canvas tools',
+    undo: 'Undo (Ctrl+Z)',
+    redo: 'Redo (Ctrl+Shift+Z)',
+    fit: 'Fit the track (F)',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    snap: 'Grid snap (G)',
+    placeFinish: 'Place the finish gate',
+    delete: 'Delete the selection (Del)',
+    deleteLast: 'Remove the last turn (Backspace)',
+    flipSide: 'Next turn on the other side (Tab)',
+    pivot: 'Next turn round a free pivot (Alt+click)',
+    pickTurn: 'Select a turn on the route (Ctrl+click)',
+    centre: 'Turn centre: graze / on the cone (C)',
+    flipTurn: 'Flip the turn direction (X)',
+    play: 'Play / pause (Space)',
+  },
+  hintLayoutTouch: 'Tap: add cone · Drag a cone: move · Drag empty space: pan · Pinch: zoom',
+  hintViewTouch: 'Drag: pan · Pinch: zoom',
+  hintRouteTouch: 'Touch near a cone, slide to aim, lift to add · Two fingers: pan and zoom',
+  hintPickTurn: 'Click or tap a turn on the route to select it · Esc: cancel',
+  releaseToAdd: (label: string, lap: boolean) => (lap ? `Lift: extra lap (${label}) · lift off the canvas to cancel` : `Lift: ${label} · lift off the canvas to cancel`),
+
   undo: 'Undo',
   redo: 'Redo',
   metres: (v: number) => `${v.toFixed(2)} m`,

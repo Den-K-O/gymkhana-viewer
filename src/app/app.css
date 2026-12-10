@@ -1034,3 +1034,308 @@ kbd {
     display: none;
   }
 }
+
+/* ---- Collapsible panel, canvas toolbar, small screens ---- */
+html,
+body {
+  overscroll-behavior: none;
+}
+
+.app.panel-closed {
+  grid-template-columns: 40px 1fr;
+}
+
+.panel-expand {
+  display: none;
+}
+
+.panel.collapsed {
+  padding: 10px 6px;
+  overflow: hidden;
+}
+
+.panel.collapsed > .panel-content {
+  display: none;
+}
+
+.panel.collapsed > .panel-expand {
+  display: block;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.panel h1 .panel-collapse {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: -6px;
+  padding: 0;
+  border-color: transparent;
+  font-size: 16px;
+  line-height: 1;
+  color: #868e96;
+}
+
+.panel h1 .app-title {
+  min-width: 0;
+}
+
+.canvas-toolbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.tb-group {
+  display: flex;
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.tb-group button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid #f1f3f5;
+  background: transparent;
+  color: #1d1d1f;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tb-group button:last-child {
+  border-right: 0;
+}
+
+.tb-group button:hover:not(:disabled) {
+  background: #f1f3f5;
+}
+
+.tb-group button.on,
+.tb-group button.on:hover:not(:disabled) {
+  background: #1d1d1f;
+  color: #fff;
+}
+
+.tb-group button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tb-group button.wide {
+  width: auto;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Touch screens: finger-sized controls; 16 px inputs so iOS does not zoom on focus. */
+@media (pointer: coarse) {
+  .tb-group button {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  .tb-group button.wide {
+    font-size: 16px;
+    padding: 0 16px;
+  }
+
+  .panel button,
+  .panel select {
+    min-height: 36px;
+    font-size: 14px;
+  }
+
+  .panel select,
+  .panel input:not([type]),
+  .panel input[inputmode] {
+    min-height: 36px;
+    font-size: 16px;
+  }
+
+  .panel input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .panel h1 .help-btn {
+    width: 34px;
+    height: 34px;
+    min-height: 0;
+  }
+
+  .turn-list li {
+    padding: 8px;
+  }
+}
+
+/* Small screens: the canvas fills the screen; the panel is a bottom sheet over it. */
+.app.mobile {
+  --peek: 128px;
+  display: block;
+  position: relative;
+  height: 100%;
+}
+
+.app.mobile .stage {
+  position: absolute;
+  inset: 0 0 calc(var(--peek) + env(safe-area-inset-bottom)) 0;
+}
+
+.app.mobile .panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--peek) + env(safe-area-inset-bottom));
+  padding: 0 12px env(safe-area-inset-bottom);
+  overflow: hidden;
+  border-right: 0;
+  border-top: 1px solid #dee2e6;
+  border-radius: 12px 12px 0 0;
+  background: #fff;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  transition: height 0.2s ease;
+}
+
+.app.mobile.sheet-half .panel {
+  height: 55vh;
+  height: 55dvh;
+}
+
+.app.mobile.sheet-full .panel {
+  height: calc(100vh - 40px);
+  height: calc(100dvh - 40px);
+}
+
+.app.mobile .panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 12px;
+}
+
+.app.mobile.sheet-peek .panel-content {
+  overflow: hidden;
+}
+
+.sheet-handle {
+  flex: none;
+  height: 24px;
+  margin: 0 -12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sheet-handle span {
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: #ced4da;
+}
+
+.app.mobile .panel h1 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+/* The mode tabs stay in reach while the sheet scrolls. */
+.app.mobile .tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding-bottom: 8px;
+  background: #fff;
+}
+
+.app.mobile .statusbar {
+  gap: 8px;
+  font-size: 11px;
+}
+
+.app.mobile .statusbar .sb-coords,
+.app.mobile .statusbar .sb-zoom {
+  display: none;
+}
+
+/* Preview HUD: a strip above the scale bar (the toolbar has the top). */
+.app.mobile .hud {
+  top: auto;
+  bottom: 64px;
+  left: 8px;
+  right: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.app.mobile .hud div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app.mobile .print-view {
+  padding: 12px;
+  gap: 12px;
+}
+
+/* The manual covers the whole screen, contents above the text. */
+.app.mobile .help {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+}
+
+.app.mobile .help-toc {
+  max-height: 35vh;
+  max-height: 35dvh;
+  border-right: 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.app.mobile .manual {
+  padding: 8px 16px 40vh;
+}
+
+@media print {
+  .canvas-toolbar,
+  .panel-expand {
+    display: none !important;
+  }
+
+  .app.mobile .stage {
+    position: static;
+  }
+}
