@@ -4,6 +4,8 @@ Browser app for designing moto-gymkhana courses: place cones and gates, build th
 line by choosing which side of each cone to pass, preview the run as a top-down
 animation, and print the course as a sequence of readable panels.
 
+**Try it: https://den-k-o.github.io/gymkhana-viewer/** (works on phones and tablets too)
+
 - **User manual: [docs/manual/MANUAL.md](docs/manual/MANUAL.md)**, in Ukrainian [docs/manual/MANUAL.uk.md](docs/manual/MANUAL.uk.md) (also in the app: press `?` or F1)
 - Specification: [docs/SPEC.md](docs/SPEC.md)
 - Bike sprites from an image model (template, prompts, importer): [sprites/README.md](sprites/README.md)
@@ -20,6 +22,7 @@ npm run dev      # http://localhost:5173
 npm test         # geometry test suite
 npm run build    # type-check + production build into dist/
 npm run smoke    # browser smoke test against `npm run preview` (needs Chromium; CHROME=path)
+npm run smoke:mobile  # the same for touch: bottom sheet, toolbar, pinch, route aiming
 ```
 
 The manual's pictures are generated, so they follow the app:
